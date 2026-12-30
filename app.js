@@ -1,0 +1,154 @@
+'use strict';
+const LEVELS = ['Entraînement', 'Sans exemples', 'Sans la règle'];
+const $ = s => document.querySelector(s);
+const view = $('#view'), bar = $('#bar');
+
+/* ---------- Leçons ---------- */
+const LESSONS = [];
+MENU.forEach(([ct, cd, groups], ci) => groups.forEach(([gt, gd, l], gi) => {
+  const n = Array.isArray(l) ? l.length : l;
+  for (let i = 0; i < n; i++) LESSONS.push({
+    id: `${cd}/${gd}/${i + 1}`, ci, gi, chap: ct, group: gt, num: i + 1, bilan: /^bilan/.test(gd),
+    label: Array.isArray(l) ? l[i] : n > 1 ? `Règle ${i + 1}` : gt,
+    single: n === 1, data: CONTENU[`${cd}/${gd}/${i + 1}`]
+  });
+}));
+const byId = id => LESSONS.find(l => l.id === id);
+const levels = l => l.data ? l.data.niveaux.length : 0;
+const READY = LESSONS.filter(l => l.data);
+/* ---------- Progression (sur ce téléphone) ---------- */
+let state = { done: {}, last: null };
+try { state = Object.assign(state, JSON.parse(localStorage.getItem('lfslf-demo') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('lfslf-demo', JSON.stringify(state)); } catch (e) {} };
+const doneCount = l => { let c = 0; for (let n = 1; n <= levels(l); n++) if (state.done[`${l.id}/${n}`]) c++; return c; };
+const ratio = ls => { const t = ls.reduce((a, l) => a + levels(l), 0); return [ls.reduce((a, l) => a + doneCount(l), 0), t]; };
+
+/* ---------- Petits utilitaires ---------- */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] != null && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+  }
+  e.append(...kids.flat().filter(k => k != null && k !== false));
+  return e;
+}
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
+const meter = (a, b) => h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${b ? a / b * 100 : 0}%` }));
+
+/* ---------- Écrans ---------- */
+function setBar(title, back) {
+  bar.replaceChildren(
+    back ? h('a', { class: 'back', href: back, 'aria-label': 'Retour' }, '‹') : null || '',
+    h('b', {}, title));
+  document.title = title + ' – Sans les fautes';
+}
+const row = l => {
+  const d = doneCount(l), t = levels(l);
+  if (!t) return h('div', { class: 'row off' }, h('span', {}, l.label), h('small', {}, 'à venir'));
+  return h('a', { class: 'row', href: `#/l/${l.id}/${Math.min(d + 1, t)}` }, h('span', {}, l.label),
+    h('span', { class: 'dots', role: 'img', 'aria-label': `${d} exercice(s) fait(s) sur ${t}` }, Array.from({ length: t }, (_, i) => h('i', { class: state.done[`${l.id}/${i + 1}`] ? 'on' : null }))));
+};
+
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!location.hash || location.hash === '#/') route(); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+function home() {
+  setBar('Le français, sans les fautes');
+  const [a, t] = ratio(READY), last = state.last && byId(state.last.id);
+  const list = h('div', { class: 'list' });
+  const draw = q => {
+    const words = norm(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return list.replaceChildren(...MENU.map(([ct], ci) => {
+      const [x, y] = ratio(LESSONS.filter(l => l.ci === ci));
+      return h('a', { class: 'chap', href: `#/c/${ci}` }, h('em', {}, ci + 1), h('span', {}, ct, meter(x, y)));
+    }));
+    const hits = LESSONS.filter(l => { const s = norm(`${l.chap} ${l.group} ${l.label}`); return words.every(w => s.includes(w)); });
+    list.replaceChildren(...(hits.length ? hits.map(l => {
+      const r = row(l); r.firstChild.append(h('small', {}, l.single ? l.chap : l.group)); return r;
+    }) : [h('p', { class: 'empty' }, 'Aucune leçon ne correspond. Essaie « participe » ou « subjonctif ».')]));
+  };
+  draw('');
+  view.replaceChildren(
+    last ? h('a', { class: 'resume', href: `#/l/${last.id}/${state.last.n}` }, h('small', {}, 'Reprendre'), h('b', {}, last.label),
+      h('span', {}, (last.single ? last.chap : last.group) + (last.bilan ? '' : ` · ${LEVELS[state.last.n - 1]}`))) : '',
+    h('input', { type: 'search', class: 'search', placeholder: 'Chercher une règle', 'aria-label': 'Chercher une règle', oninput: e => draw(e.target.value) }),
+    list,
+    a ? h('p', { class: 'total' }, `${a} exercice${a > 1 ? 's' : ''} fait${a > 1 ? 's' : ''} sur ${t}`) : '',
+    installEvt && !standalone() ? h('button', { class: 'ghost', onclick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; home(); } }, "Installer l'application") : '',
+    h('footer', {}, 'Version de test, avec des exercices de démonstration. ', h('a', { href: 'https://lfslf.org/' }, 'Site complet : lfslf.org')));
+}
+
+function chapter(ci) {
+  const c = MENU[ci]; if (!c) return location.replace('#/');
+  setBar(c[0], '#/');
+  view.replaceChildren(...c[2].map(([gt], gi) => {
+    const ls = LESSONS.filter(l => l.ci === ci && l.gi === gi);
+    return ls.length === 1 ? h('div', { class: 'list solo' }, row(ls[0])) : h('section', {}, h('h2', {}, gt), h('div', { class: 'list' }, ls.map(row)));
+  }));
+}
+
+/* ---------- Exercice ---------- */
+const same = s => s.normalize('NFC').replace(/[’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+const rule = (d, n) => n === 3 || !d.regle ? '' : h('details', { class: 'rule', open: n === 1 ? '' : null }, h('summary', {}, 'La règle'),
+  h('div', {}, d.regle.map(t => h('p', {}, t.split('*').map((x, i) => i % 2 ? (n === 1 ? h('i', {}, x) : null) : x)))));
+
+function lesson(id, n) {
+  const l = byId(id); if (!l || !l.data) return location.replace('#/');
+  n = Math.min(Math.max(n || 1, 1), levels(l));
+  setBar(l.group, `#/c/${l.ci}`);
+  state.last = { id, n }; save();
+  const fields = [];
+  const cards = l.data.niveaux[n - 1].map((t, i) => h('p', { class: 'phrase' }, h('em', {}, i + 1), t.split(/\{([^}]+)\}/).map((x, k) => {
+    if (k % 2 === 0) return x;
+    const ok = x.split('|'), f = h('input', { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': `Phrase ${i + 1}, réponse` });
+    f.style.width = Math.max(5, Math.min(14, ok[0].length + 4)) + 'em';   // champ court dans la phrase
+    fields.push({ f, ok }); return f;
+  })));
+  fields.forEach(({ f }, i) => {
+    f.enterKeyHint = i < fields.length - 1 ? 'next' : 'done';
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fields[i + 1] ? fields[i + 1].f.focus() : f.blur(); } });
+  });
+  const top = h('div', { role: 'status' }), foot = h('div', { class: 'after' });
+  let sure = false;
+  const correct = () => {
+    const blank = fields.filter(x => !x.f.value.trim()).length;
+    if (blank && !sure) {
+      sure = true;
+      foot.prepend(h('p', { class: 'note', role: 'status' }, `${blank} réponse${blank > 1 ? 's' : ''} vide${blank > 1 ? 's' : ''}. Appuie encore sur Corriger pour valider quand même.`));
+      return;
+    }
+    let good = 0;
+    fields.forEach(({ f, ok }) => {
+      const v = f.value.trim(), right = ok.some(o => same(o) === same(v));
+      if (right) good++;
+      f.replaceWith(right ? h('b', { class: 'good' }, v, ' ✓') : h('span', {}, h('s', { class: 'bad' }, v || 'vide'), ' ', h('b', { class: 'good' }, ok[0])));
+    });
+    const k = `${id}/${n}`, t = fields.length;
+    state.done[k] = 1; state.best = state.best || {}; state.best[k] = Math.max(state.best[k] || 0, good); save();
+    top.replaceChildren(h('p', { class: 'score' }, h('b', {}, `${good} / ${t}`), good === t ? 'Sans faute.' : good >= t / 2 ? 'Relis les réponses barrées.' : 'Relis la règle, puis recommence.'));
+    const i = READY.indexOf(l), nx = n < levels(l) ? [l, n + 1] : READY[i + 1] ? [READY[i + 1], 1] : null;
+    foot.replaceChildren(
+      nx ? h('a', { class: 'go', href: `#/l/${nx[0].id}/${nx[1]}` }, nx[0] === l ? 'Exercice suivant' : 'Leçon suivante') : '',
+      h('button', { class: 'ghost', onclick: () => { lesson(id, n); scrollTo(0, 0); } }, 'Recommencer'));
+    document.querySelector(`.levels a:nth-child(${n})`)?.classList.add('done');
+    scrollTo(0, 0);
+  };
+  foot.append(h('button', { class: 'go', onclick: correct }, 'Corriger'));
+  view.replaceChildren(
+    h('h1', {}, l.bilan ? `Bilan : ${l.chap}` : l.label),
+    l.bilan ? '' : h('div', { class: 'levels' }, LEVELS.map((t, i) => h('a', { href: `#/l/${id}/${i + 1}`, 'aria-current': i + 1 === n ? 'step' : null, class: state.done[`${id}/${i + 1}`] ? 'done' : null }, t))),
+    top, h('div', { class: 'content' }, rule(l.data, n), h('h3', {}, l.data.consigne), cards), foot);
+}
+
+function route() {
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  scrollTo(0, 0);
+  if (p[0] === 'c') chapter(+p[1]);
+  else if (p[0] === 'l') lesson(p.slice(1, 4).join('/'), +p[4]);
+  else home();
+}
+addEventListener('hashchange', route);
+route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
