@@ -2,7 +2,9 @@
 
 Appli web installable (PWA), entièrement statique, pour tester la version téléphone de [lfslf.org](https://lfslf.org/).
 
-**Les exercices fournis sont des exemples écrits pour les tests.** Les textes de lfslf.org appartiennent au Club Richelieu Valenciennes-Hainaut et ne sont pas repris ici. Les leçons sans contenu s'affichent « à venir ».
+Les 96 leçons (268 exercices) et le glossaire viennent de lfslf.org. L'appli corrige elle-même, sans serveur.
+
+**Droits :** © Club Richelieu Valenciennes-Hainaut, textes de Thérèse Locqueneux, publiés ici avec l'accord du Club. Toute reproduction sans son consentement est interdite.
 
 ## Publier
 
@@ -14,14 +16,6 @@ Settings > Pages > Deploy from a branch > `main`, dossier `/ (root)`.
 
 Puis ouvrir http://localhost:8000/
 
-## Ajouter une leçon
+## Corriger le contenu
 
-Tout se passe dans `contenu.js`. La clé suit `menu.js` (dossier/sous-dossier/numéro) :
-
-    "confusions/part1/4": {
-      regle: ["Texte de la règle. *Exemple, masqué au niveau 2.*"],
-      consigne: "Complète avec « et » ou « est ».",
-      niveaux: [["Il {est} tard."], ["…"], ["…"]]
-    }
-
-`{réponse}` crée un champ, `{a|b}` accepte deux réponses. Les accents comptent, pas les majuscules.
+Tout est dans `contenu.js`. Une phrase s'écrit `[["Il a acheté des livres (neuf) ", "."], [["neufs"]]]` : les morceaux de texte, puis les réponses admises pour chaque champ. Les accents comptent, pas les majuscules.

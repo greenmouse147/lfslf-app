@@ -18,8 +18,8 @@ const levels = l => l.data ? l.data.niveaux.length : 0;
 const READY = LESSONS.filter(l => l.data);
 /* ---------- Progression (sur ce téléphone) ---------- */
 let state = { done: {}, last: null };
-try { state = Object.assign(state, JSON.parse(localStorage.getItem('lfslf-demo') || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem('lfslf-demo', JSON.stringify(state)); } catch (e) {} };
+try { state = Object.assign(state, JSON.parse(localStorage.getItem('lfslf-1') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('lfslf-1', JSON.stringify(state)); } catch (e) {} };
 const doneCount = l => { let c = 0; for (let n = 1; n <= levels(l); n++) if (state.done[`${l.id}/${n}`]) c++; return c; };
 const ratio = ls => { const t = ls.reduce((a, l) => a + levels(l), 0); return [ls.reduce((a, l) => a + doneCount(l), 0), t]; };
 
@@ -77,7 +77,8 @@ function home() {
     list,
     a ? h('p', { class: 'total' }, `${a} exercice${a > 1 ? 's' : ''} fait${a > 1 ? 's' : ''} sur ${t}`) : '',
     installEvt && !standalone() ? h('button', { class: 'ghost', onclick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; home(); } }, "Installer l'application") : '',
-    h('footer', {}, 'Version de test, avec des exercices de démonstration. ', h('a', { href: 'https://lfslf.org/' }, 'Site complet : lfslf.org')));
+    h('a', { class: 'ghost', href: '#/g' }, 'Glossaire'),
+    h('footer', {}, '© Club Richelieu Valenciennes-Hainaut. Textes : Thérèse Locqueneux. Reproduction interdite sans le consentement du Club. ', h('a', { href: 'https://lfslf.org/' }, 'lfslf.org')));
 }
 
 function chapter(ci) {
@@ -90,22 +91,27 @@ function chapter(ci) {
 }
 
 /* ---------- Exercice ---------- */
-const same = s => s.normalize('NFC').replace(/[’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
-const rule = (d, n) => n === 3 || !d.regle ? '' : h('details', { class: 'rule', open: n === 1 ? '' : null }, h('summary', {}, 'La règle'),
-  h('div', {}, d.regle.map(t => h('p', {}, t.split('*').map((x, i) => i % 2 ? (n === 1 ? h('i', {}, x) : null) : x)))));
+const same = s => s.normalize('NFC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/\s*([?!;:\/])\s*/g, '$1').trim().toLowerCase();
+const html = (tag, attrs, code) => { const e = h(tag, attrs); e.innerHTML = code; return e; };   // contenu.js uniquement, jamais une saisie
+const rule = (x, n) => !x.regle ? '' : h('details', { class: 'rule', open: n === 1 ? '' : null }, h('summary', {}, 'La règle'), html('div', {}, x.regle));
 
 function lesson(id, n) {
   const l = byId(id); if (!l || !l.data) return location.replace('#/');
   n = Math.min(Math.max(n || 1, 1), levels(l));
   setBar(l.group, `#/c/${l.ci}`);
   state.last = { id, n }; save();
-  const fields = [];
-  const cards = l.data.niveaux[n - 1].map((t, i) => h('p', { class: 'phrase' }, h('em', {}, i + 1), t.split(/\{([^}]+)\}/).map((x, k) => {
-    if (k % 2 === 0) return x;
-    const ok = x.split('|'), f = h('input', { type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': `Phrase ${i + 1}, réponse` });
-    f.style.width = Math.max(5, Math.min(14, ok[0].length + 4)) + 'em';   // champ court dans la phrase
-    fields.push({ f, ok }); return f;
-  })));
+  const ex = l.data.niveaux[n - 1], fields = [];
+  const cards = ex.phrases.map(([seg, rep], i) => {
+    const code = seg.map((s, k) => s + (k < rep.length ? '<input>' : '')).join('');
+    const p = html('div', { class: l.bilan ? 'texte' : 'phrase' }, (l.bilan ? '' : `<em>${i + 1}</em>`) + code);
+    p.querySelectorAll('input').forEach((f, k) => {
+      const ok = rep[k];
+      for (const [a, v] of Object.entries({ type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': `${l.bilan ? '' : `Phrase ${i + 1}, `}réponse ${k + 1}` })) f.setAttribute(a, v);
+      f.style.width = Math.max(6, Math.min(30, Math.max(...ok.map(o => o.length)) + 4)) + 'ch';
+      fields.push({ f, ok });
+    });
+    return p;
+  });
   fields.forEach(({ f }, i) => {
     f.enterKeyHint = i < fields.length - 1 ? 'next' : 'done';
     f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fields[i + 1] ? fields[i + 1].f.focus() : f.blur(); } });
@@ -123,7 +129,7 @@ function lesson(id, n) {
     fields.forEach(({ f, ok }) => {
       const v = f.value.trim(), right = ok.some(o => same(o) === same(v));
       if (right) good++;
-      f.replaceWith(right ? h('b', { class: 'good' }, v, ' ✓') : h('span', {}, h('s', { class: 'bad' }, v || 'vide'), ' ', h('b', { class: 'good' }, ok[0])));
+      f.replaceWith(right ? h('b', { class: 'good' }, v, ' ✓') : h('span', {}, h('s', { class: 'bad' }, v || 'vide'), ' ', h('b', { class: 'good' }, ok.join(' ou '))));
     });
     const k = `${id}/${n}`, t = fields.length;
     state.done[k] = 1; state.best = state.best || {}; state.best[k] = Math.max(state.best[k] || 0, good); save();
@@ -139,7 +145,14 @@ function lesson(id, n) {
   view.replaceChildren(
     h('h1', {}, l.bilan ? `Bilan : ${l.chap}` : l.label),
     l.bilan ? '' : h('div', { class: 'levels' }, LEVELS.map((t, i) => h('a', { href: `#/l/${id}/${i + 1}`, 'aria-current': i + 1 === n ? 'step' : null, class: state.done[`${id}/${i + 1}`] ? 'done' : null }, t))),
-    top, h('div', { class: 'content' }, rule(l.data, n), h('h3', {}, l.data.consigne), cards), foot);
+    top, h('div', { class: 'content' }, rule(ex, n), html('h3', {}, ex.consigne), cards), foot);
+}
+
+function glossary(id) {
+  setBar('Glossaire', '#/');
+  bar.querySelector('.back').addEventListener('click', e => { if (id && history.length > 1) { e.preventDefault(); history.back(); } });
+  view.replaceChildren(h('div', { class: 'list glo' }, GLOSSAIRE.map(([k, t]) => html('div', { id: 'g-' + k, class: k === id ? 'hit' : null }, t))));
+  if (id) document.getElementById('g-' + id)?.scrollIntoView({ block: 'center' });
 }
 
 function route() {
@@ -147,6 +160,7 @@ function route() {
   scrollTo(0, 0);
   if (p[0] === 'c') chapter(+p[1]);
   else if (p[0] === 'l') lesson(p.slice(1, 4).join('/'), +p[4]);
+  else if (p[0] === 'g') glossary(p[1]);
   else home();
 }
 addEventListener('hashchange', route);

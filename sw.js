@@ -1,5 +1,5 @@
 /* Réseau d'abord, copie locale en secours : une mise à jour publiée est visible dès le rechargement. */
-const C = 'lfslf-demo';
+const C = 'lfslf-1';
 const FILES = ['./', 'app.css', 'menu.js', 'contenu.js', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
