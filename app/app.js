@@ -78,7 +78,7 @@ function home() {
     a ? h('p', { class: 'total' }, `${a} exercice${a > 1 ? 's' : ''} fait${a > 1 ? 's' : ''} sur ${t}`) : '',
     installEvt && !standalone() ? h('button', { class: 'ghost', onclick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; home(); } }, "Installer l'application") : '',
     h('a', { class: 'ghost', href: '#/g' }, 'Glossaire'),
-    h('footer', {}, '© Club Richelieu Valenciennes-Hainaut. Textes : Thérèse Locqueneux. Reproduction interdite sans le consentement du Club. ', h('a', { href: 'https://lfslf.org/' }, 'lfslf.org')));
+    h('footer', {}, '© Club Richelieu Valenciennes-Hainaut. Textes : Thérèse Locqueneux. Reproduction interdite sans le consentement du Club. ', h('a', { href: '../' }, 'Voir le site')));
 }
 
 function chapter(ci) {

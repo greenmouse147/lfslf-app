@@ -1,9 +1,121 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Le français, sans les fautes</title>
-<meta name="theme-color" content="#3b2a41"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sans fautes">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css"></head>
-<body><header id="bar"></header><main id="view"></main>
-<script src="menu.js"></script><script src="contenu.js"></script><script src="app.js"></script></body></html>
+<meta name="claude:search" content="Site d'entraînement à la grammaire et à l'orthographe françaises : 96 leçons, 268 exercices à trous corrigés, glossaire et reprise des erreurs. On lit la règle, on complète les phrases, la correction s'affiche au stylo rouge. Présentation de cahier d'écolier, encre violette et lignes Seyès.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2334236f'/%3E%3Cpath d='M22 21a7 7 0 1 1 .5-4H10' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M15 8l4-3.500' stroke='%23ff6b7c' stroke-width='2.800' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Playwrite+FR+Moderne&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15112a);--ink:light-dark(#221a45,#ece9fa);--mute:light-dark(#5e577d,#b0a9d0);--violet:#34236f;--lien:light-dark(#4a2fa8,#b9a8ff);--rouge:light-dark(#cf1f38,#ff8392);--ligne:light-dark(#d5d0f0,#372f60);--fine:light-dark(#efedfa,#211b3f);--pale:light-dark(#f1eefc,#211a42);--bord:light-dark(#8d85b3,#7d74a8);--main:"Playwrite FR Moderne","Segoe Print",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h2{font-size:clamp(27px,3.4vw,38px);font-weight:800}
+a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.band{padding:clamp(36px,5vw,72px) max(16px,calc((100vw - 1200px)/2),4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:8px;border:2px solid var(--violet);background:var(--violet);color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer}
+.btn.vide{background:none;color:var(--ink);border-color:var(--bord)}.btn:hover{filter:brightness(1.15)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.vide){background:#6a50d0;border-color:#6a50d0}}:root[data-theme=dark] .btn:not(.vide){background:#6a50d0;border-color:#6a50d0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;display:flex;align-items:center;gap:4px;padding:0 max(12px,calc((100vw - 1200px)/2),4vw);min-height:60px}
+.top a{color:#fff;text-decoration:none;padding:12px 10px;border-radius:6px;white-space:nowrap}.top a:hover{text-decoration:underline}
+.top .marque{font-weight:800;margin-right:auto;padding-left:0;display:flex;align-items:center;gap:10px}
+.top svg{width:30px;height:30px;flex:none}.top [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-color:#ff6b7c}
+#nb:not(:empty){background:#fff;color:#b3142c;border-radius:99px;padding:1px 8px;font-weight:800;font-size:14px;margin-left:6px}
+@media(max-width:520px){.top{font-size:16px}.top .marque span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.top a{padding-inline:8px}}
+</style>
+<header class="top"><a class="marque" href="#accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 22a8 8 0 1 1 .6-4.5H9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M15 7l5-4" stroke="#ff6b7c" stroke-width="3" stroke-linecap="round"/></svg><span>Sans les fautes</span></a>
+<nav aria-label="Principal"><a href="#lecons">Leçons</a><a href="#erreurs">Mes erreurs<b id="nb"></b></a><a href="#glossaire">Glossaire</a></nav></header>
+
+<style>
+.feuille{--h:48px;--marge:52px;position:relative;background:linear-gradient(90deg,transparent calc(var(--marge) - 2px),color-mix(in srgb,var(--rouge) 55%,transparent) 0 var(--marge),transparent 0) var(--bg);color:var(--ink);border-radius:4px;border-top:1px solid var(--ligne);padding-top:18px}
+.lignes{background:repeating-linear-gradient(transparent 0 47px,var(--ligne) 47px 48px),repeating-linear-gradient(transparent 0 11px,var(--fine) 11px 12px)}
+.lignes,.consigne{padding:0 20px 0 calc(var(--marge) + 14px)}.lignes{padding-bottom:24px}
+.consigne{font-weight:600;line-height:1.4;margin:0 0 10px;padding-right:86px}
+.ph{position:relative;line-height:var(--h);margin:0;padding-bottom:0}
+.ph>b:first-child{position:absolute;left:calc(-14px - var(--marge));width:calc(var(--marge) - 10px);text-align:right;font-weight:400;color:var(--rouge)}
+.ph input{font:15px/1.4 var(--main);height:38px;padding:0 8px;border:0;border-bottom:2px solid var(--lien);border-radius:4px 4px 0 0;background:var(--pale);color:var(--lien);max-width:100%;vertical-align:middle}
+.ph input{font-size:16px}
+.ph .bon,.ph .faux,.ph .rep{font-family:var(--main);font-size:.92em}.ph .bon{color:var(--lien)}.ph .bon::after{content:" ✓";color:var(--rouge);font-family:inherit}.ph .faux{color:var(--mute);text-decoration:line-through 2px var(--rouge)}.ph .rep{color:var(--rouge)}
+.ph i{color:var(--mute)}
+.note{position:absolute;right:16px;top:4px;font:30px/1.3 var(--main);color:var(--rouge);transform:rotate(-5deg)}
+.ex{scroll-margin-top:16px}.outils{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.mot{flex-basis:100%;margin:0}.mot:empty{height:0;margin-top:-10px}
+@media(max-width:520px){.feuille{--marge:36px}.lignes,.consigne{padding-left:calc(var(--marge) + 10px);padding-right:12px}.note{right:8px;top:0;font-size:25px}.consigne{padding-right:70px}.ph>b:first-child{left:calc(-10px - var(--marge));width:calc(var(--marge) - 8px)}}
+.hero{background:var(--violet);color:#fff;display:grid;gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(32px,5vw,76px)}
+.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:800}.hero p{font-size:19px;max-width:34em;margin:18px 0 24px}
+.hero>div:first-child .btn,.hero>div:first-child .btn.vide{background:#fff!important;color:#34236f;border-color:#fff!important}.hero>div:first-child .btn.vide{background:none!important;color:#fff}
+.hero .feuille{box-shadow:10px 10px 0 #21154d}
+.hero .outils{margin-top:24px}.hero .accents{display:none!important}.hero .ex .btn{background:#fff!important;border-color:#fff!important;color:#34236f}.hero .ex .btn.vide{background:none!important;color:#fff}
+@media(min-width:900px){.hero{grid-template-columns:5fr 6fr}}
+</style>
+<main id="accueil">
+<section class="band hero"><div><h1>Le français, sans les fautes</h1>
+<p>Lis la règle, complète les phrases, vois tout de suite ce qui coince. 96 leçons et 268 exercices corrigés, en accès libre.</p>
+<div class="outils"><a class="btn" id="go" href="#lecon-1-1-1-1">Commencer la première leçon</a><a class="btn vide" href="#lecons">Choisir une leçon</a></div></div>
+<div id="essai"></div></section>
+
+<style>
+.pas{display:grid;gap:28px;margin-top:30px}.pas h3{font-size:20px;margin:14px 0 6px}.pas p{margin:0;color:var(--mute)}
+.mini{height:104px;border-radius:4px;border:1px solid var(--ligne);padding:14px;display:grid;gap:9px;align-content:start;background:var(--bg)}
+.mini i{height:9px;border-radius:3px;background:var(--violet)}.mini i.x{background:var(--rouge);width:56%}.mini i.v{background:none;border:2px dashed var(--ligne)}.mini u{height:18px;width:44%;border-bottom:3px solid var(--lien);background:var(--pale)}
+:root[data-theme=dark] .mini i:not(.x,.v){background:#6a50d0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mini i:not(.x,.v){background:#6a50d0}}
+@media(min-width:560px){.pas{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.pas{grid-template-columns:repeat(4,1fr)}}
+</style>
+<section class="band"><h2>Une règle, trois passages, puis le bilan</h2>
+<div class="pas">
+<div><div class="mini" aria-hidden="true"><i></i><i class="x"></i><u></u></div><h3>Avec les exemples</h3><p>La règle complète et trois phrases pour s'échauffer.</p></div>
+<div><div class="mini" aria-hidden="true"><i></i><i class="v" style="width:56%"></i><u></u></div><h3>Sans les exemples</h3><p>La règle seule, et en général dix phrases.</p></div>
+<div><div class="mini" aria-hidden="true"><i class="v"></i><i class="v" style="width:56%"></i><u></u></div><h3>Sans la règle</h3><p>De mémoire. La règle reste à un clic si besoin.</p></div>
+<div><div class="mini" aria-hidden="true"><u></u><u style="width:70%"></u><u style="width:30%"></u></div><h3>Le bilan</h3><p>Un texte suivi qui mélange tout le chapitre.</p></div>
+</div></section>
+
+<style>
+#lecons{background:var(--pale)}
+.cherche{display:block;width:100%;max-width:560px;font:inherit;min-height:50px;padding:10px 16px;margin:20px 0 28px;border:2px solid var(--bord);border-radius:8px;background:var(--bg);color:inherit}
+.som{display:grid;align-content:start}
+.som button{font-family:inherit;font-weight:600;font-size:18px;line-height:1.3;text-align:left;color:inherit;background:none;border:0;border-bottom:1px solid var(--ligne);padding:14px 10px;min-height:56px;display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;cursor:pointer}
+.som button>b{font-family:var(--main);font-weight:400;color:var(--rouge)}.som small{font-size:14px;font-weight:400;color:var(--mute);white-space:nowrap}
+.som button[aria-expanded=true]{background:var(--violet);color:#fff;border-radius:6px;border-color:transparent}.som [aria-expanded=true]>b,.som [aria-expanded=true] small{color:#fff}
+.pan{padding:14px 0 26px}.pan h3{font-size:16px;font-weight:600;color:var(--mute);margin:20px 0 4px}.pan h3:first-child{margin-top:0}
+.lig{display:flex;gap:12px;align-items:center;min-height:50px;padding:9px 12px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ligne);background:var(--bg)}
+.lig:hover{color:var(--lien);text-decoration:underline}.lig>span:first-child{flex:1}.lig small{display:block;color:var(--mute);font-size:14px}
+.fait{display:flex;gap:4px;flex:none}.fait i{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--bord);font:700 13px/17px system-ui;text-align:center;color:var(--rouge)}
+@media(min-width:900px){.som{grid-template-columns:5fr 7fr;column-gap:40px;grid-auto-rows:min-content}.som button{grid-column:1}.som .pan{grid-column:2;grid-row:1/span 30;padding:0}}
+</style>
+<section class="band" id="lecons"><h2>Les leçons</h2>
+<input class="cherche" id="q" type="search" placeholder="Chercher : participe, leur, subjonctif…" aria-label="Chercher une leçon">
+<div id="som"><p role="status">Chargement des leçons…</p></div></section>
+
+<style>
+.qui{display:grid;gap:32px}.qui dl{margin:0;display:grid;gap:14px 28px}.qui dt{font-weight:600}.qui dd{margin:0;color:var(--mute)}
+@media(min-width:760px){.qui{grid-template-columns:5fr 7fr}.qui dl{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band qui"><div><h2>Un travail du Club Richelieu Valenciennes-Hainaut</h2><p style="margin-top:16px">Le site s'adresse à tous ceux qu'une difficulté du français laisse parfois perplexes. Ce n'est pas une grammaire exhaustive : il entraîne aux règles essentielles.</p><p>Écrire au Club : <a href="mailto:richelieu.val@orange.fr">richelieu.val@orange.fr</a></p></div>
+<dl><div><dt>Thérèse Locqueneux</dt><dd>Auteure, professeure de français et de lettres classiques</dd></div><div><dt>Annie Spratbrow</dt><dd>Présidente du Club, responsable de la saisie</dd></div><div><dt>Maurice Spratbrow</dt><dd>Coordonnateur du projet</dd></div><div><dt>Axel Foulon</dt><dd>Design et développement</dd></div><div><dt>Thomas Hennebert</dt><dd>Développement et base de données</dd></div><div><dt>Antony Avola</dt><dd>Développement et aide au design</dd></div></dl></section>
+</main>
+
+<style>
+.fil{margin:0 0 10px;color:var(--mute)}.page{padding-top:clamp(20px,3vw,40px);min-height:70vh}.page h1{font-size:clamp(29px,3.8vw,44px);font-weight:800}
+.niv{display:flex;gap:6px;margin:22px 0}.niv a{flex:1;max-width:220px;min-height:52px;padding:6px 8px;display:grid;place-content:center;text-align:center;line-height:1.15;border:2px solid var(--ligne);border-radius:8px;text-decoration:none;color:var(--ink)}
+.niv small{color:var(--mute);font-size:14px}.niv [aria-current]{background:var(--violet);border-color:var(--violet);color:#fff}.niv [aria-current] small{color:#fff}
+.duo{display:grid;gap:26px}.duo.seul{margin-top:24px}
+.regle summary{font-weight:800;font-size:20px;min-height:44px;cursor:pointer}.regle p{margin:0 0 .75em}.regle ul{margin:0;padding-left:20px}.regle i{color:var(--rouge)}
+.voisins{border-top:1px solid var(--ligne);padding-top:16px}.voisins h2{font-size:18px;margin-bottom:6px}.voisins a{display:block;padding:9px 0;min-height:44px;color:var(--ink);text-decoration:none}.voisins a:hover{text-decoration:underline}.voisins [aria-current]{font-weight:800;color:var(--lien)}
+.accents{display:none;gap:4px;flex-wrap:wrap;margin-top:14px}.accents button{font-family:inherit;font-size:19px;line-height:1;padding:0;width:44px;height:44px;border:1px solid var(--bord);border-radius:6px;background:var(--bg);color:inherit;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.accents{display:flex}}
+@media(min-width:900px){.duo:not(.seul){grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:48px}.duo .ex{grid-column:2;grid-row:1/span 2}.duo .regle{align-self:start}}
+@media(max-width:899px){.voisins{order:3}}
+.glo{display:grid;gap:0 48px;margin-top:20px}.glo div{padding:16px 0;border-bottom:1px solid var(--ligne)}.glo i,dialog i{color:var(--rouge)}.glo em,dialog em{font-style:normal}@media(min-width:900px){.glo{grid-template-columns:1fr 1fr}}
+dialog{max-width:min(520px,calc(100vw - 32px));border:0;border-radius:10px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 100vmax #0008}dialog::backdrop{background:none}
+footer{background:var(--violet);color:#fff;font-size:15px;padding-block:28px!important}footer p{margin:0;max-width:75ch}footer a{color:#fff}
+</style>
+<main id="page" class="band page" hidden></main>
+<footer class="band"><p>© Club Richelieu Valenciennes-Hainaut. Toute représentation ou reproduction sans le consentement du Club est interdite. Version de démonstration ; le site d'origine est <a href="https://lfslf.org/">lfslf.org</a>.</p><p style="margin-top:10px"><a href="app/">Ouvrir l’appli pour téléphone</a></p></footer>
+<dialog id="def" aria-label="Définition"><div></div><button class="btn vide" id="ferme">Fermer</button></dialog>
+<script src="site.js"></script>
+</body></html>

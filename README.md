@@ -1,8 +1,11 @@
-# Le français, sans les fautes : version mobile
+# Le français, sans les fautes
 
-Appli web installable (PWA), entièrement statique, pour tester la version téléphone de [lfslf.org](https://lfslf.org/).
+Nouvelle version de [lfslf.org](https://lfslf.org/), entièrement statique : 96 leçons, 268 exercices corrigés et un glossaire.
 
-Les 96 leçons (268 exercices) et le glossaire viennent de lfslf.org. L'appli corrige elle-même, sans serveur.
+| Dossier | Contenu | Adresse sur GitHub Pages |
+|---|---|---|
+| racine | Site web, téléphone et ordinateur | https://greenmouse147.github.io/lfslf-app/ |
+| `app/` | Appli installable (PWA), utilisable hors connexion | https://greenmouse147.github.io/lfslf-app/app/ |
 
 **Droits :** © Club Richelieu Valenciennes-Hainaut, textes de Thérèse Locqueneux, publiés ici avec l'accord du Club. Toute reproduction sans son consentement est interdite.
 
@@ -14,12 +17,8 @@ Settings > Pages > Deploy from a branch > `main`, dossier `/ (root)`.
 
     python -m http.server 8000
 
-Puis ouvrir http://localhost:8000/
+Puis ouvrir http://localhost:8000/ (site) ou http://localhost:8000/app/ (appli).
 
 ## Corriger le contenu
 
-Tout est dans `contenu.js`. Une phrase s'écrit `[["Il a acheté des livres (neuf) ", "."], [["neufs"]]]` : les morceaux de texte, puis les réponses admises pour chaque champ. Les accents comptent, pas les majuscules.
-
-## Démo du site (branche `site-web`)
-
-Le dossier `site/` contient une nouvelle version du site web, pour téléphone et ordinateur : HTML, CSS et JavaScript sans dépendance à installer. Les textes sont dans `site/lecons.json` et `site/glossaire.json`. Pour la voir en local : `python -m http.server 8000`, puis http://localhost:8000/site/
+Les textes existent en deux exemplaires, à modifier ensemble : `lecons.json` et `glossaire.json` pour le site, `app/contenu.js` pour l'appli. Une phrase s'écrit `[["Il a acheté des livres (neuf) ", "."], [["neufs"]]]` : les morceaux de texte, puis les réponses admises pour chaque champ. Les accents comptent, pas les majuscules.
