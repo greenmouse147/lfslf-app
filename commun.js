@@ -43,7 +43,7 @@ function feuille(items, o) {
   /* Le champ et la ponctuation qui le suit restent sur la même ligne. */
   const phrase = (it, i) => it.p[0].map((s, k) => {
     const point = k ? s.match(/^\s*[.,;:!?…)»]+/)?.[0] || '' : '', reste = texte(s.slice(point.length));
-    return (k ? `<span class="colle"><input id="${o.id}-${i}-${k - 1}" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="${o.bilan ? '' : `Phrase ${i + 1}, `}réponse ${k}">${esc(point)}</span>` : '') + reste;
+    return (k ? `${it.p[0][k - 1].endsWith(')') ? ' ' : ''}<span class="colle"><input id="${o.id}-${i}-${k - 1}" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="${o.bilan ? '' : `Phrase ${i + 1}, `}réponse ${k}">${esc(point)}</span>` : '') + reste;
   }).join('');
   el.className = 'ex';
   el.innerHTML = `<div class="feuille"><p class="consigne">${texte(o.consigne)}</p><div class="lignes">${items.map((it, i) => `<div class="ph">${o.bilan ? '' : `<b>${i + 1}</b>`}${phrase(it, i)}</div>`).join('')}</div></div>

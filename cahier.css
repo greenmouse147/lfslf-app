@@ -25,6 +25,8 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em}
 .ph>b:first-child{position:absolute;left:calc(-14px - var(--marge));width:calc(var(--marge) - 10px);text-align:right;font-weight:400;color:var(--rouge)}
 .ph input{font:15px/1.4 var(--main);height:38px;padding:0 8px;border:0;border-bottom:2px solid var(--lien);border-radius:4px 4px 0 0;background:var(--pale);color:var(--lien);max-width:100%;vertical-align:middle}
 .ph input{font-size:16px}
+/* Cadre de saisie à l'intérieur du champ, pour ne pas mordre sur les mots voisins ; violet, le rouge est réservé aux corrections */
+.ph input:focus-visible{outline:2px solid var(--lien);outline-offset:-2px}
 .colle{white-space:nowrap}.colle input{max-width:calc(100% - 1.4em)}
 .ph .bon,.ph .faux,.ph .rep{font-family:var(--main);font-size:.92em}.ph .bon{color:var(--lien)}.ph .bon::after{content:" ✓";color:var(--rouge);font-family:inherit}.ph .faux{color:var(--mute);text-decoration:line-through 2px var(--rouge)}.ph .rep{color:var(--rouge)}
 .ph i{color:var(--mute)}

@@ -115,6 +115,15 @@ test('la recherche trouve un mot de la règle, le chapitre affiche ses sous-titr
   await expect(page.locator('.voisins h3')).toHaveText([...new Set(lecons.filter(l => l.id.startsWith('4-') && l.groupe).map(l => l.groupe))]);
 });
 
+test('le cadre de saisie ne déborde pas sur les mots voisins', async ({ page }) => {
+  for (const url of ['./#lecon-2-1-1-1', 'app/#/l/pronom_adj_indef/pronom_indef_sing/1/1']) {
+    await page.goto(url);
+    const champ = page.locator('main:not([hidden]) .ph input').last();
+    await champ.focus();
+    expect(await champ.evaluate(e => { const c = getComputedStyle(e); return parseFloat(c.outlineWidth) + parseFloat(c.outlineOffset); })).toBeLessThanOrEqual(0);
+  }
+});
+
 test('un renvoi au glossaire ouvre la bonne définition dans l\'appli', async ({ page }) => {
   const l = lecons.find(x => x.niveaux[0].regle.includes('#/g/')), id = l.niveaux[0].regle.match(/#\/g\/(\w+)/)[1];
   await page.goto(`app/#/l/${l.appli}/1`);
