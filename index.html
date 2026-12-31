@@ -6,26 +6,28 @@
 <meta name="description" content="Le français, sans les fautes : rappel des règles de grammaire et exercices d'application corrigés, en accès libre. Un site du Club Richelieu Valenciennes-Hainaut.">
 <link rel="icon" href="app/icon-192.png">
 <link rel="stylesheet" href="cahier.css">
+<!-- Lien direct vers une page intérieure : l'accueil ne doit pas apparaître pendant le chargement. -->
+<script>if(/^#(lecon-|erreurs|glossaire|association)/.test(location.hash))document.documentElement.classList.add('interne')</script>
 <style>
 .band{padding:clamp(36px,5vw,72px) max(16px,calc((100vw - 1200px)/2),4vw)}
 </style></head><body>
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;display:flex;align-items:center;gap:4px;padding:0 max(12px,calc((100vw - 1200px)/2),4vw);min-height:60px}
 .top a{color:#fff;text-decoration:none;padding:12px 10px;border-radius:6px;white-space:nowrap}.top a:hover{text-decoration:underline}
-.top .large{display:none}@media(min-width:760px){.top .large{display:inline-block}}
 .top .marque{font-weight:800;margin-right:auto;padding:6px 10px 6px 0;display:flex;align-items:center;gap:10px}
 .top img{border-radius:6px;flex:none}.top [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-color:#ff6b7c}
 #nb:not(:empty){display:inline-block;line-height:1.4;background:#fff;color:#b3142c;border-radius:99px;padding:1px 8px;font-weight:800;font-size:14px;margin-left:6px}
-@media(max-width:520px){.top{font-size:16px}.top .marque span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.top a{padding-inline:8px}}
+@media(max-width:759px){html{scroll-padding-top:8px}.top{position:static;flex-wrap:wrap;gap:0;padding-block:6px;font-size:16px}.top .marque{width:100%}.top nav{display:flex;flex-wrap:wrap;margin-left:-6px}.top nav a{padding:12px 6px}}
+.interne #accueil{display:none}.interne #page[hidden]{display:block!important}
 </style>
 <header class="top"><a class="marque" href="#accueil"><img src="app/icon-192.png" width="48" height="48" alt="Club Richelieu"><span>Sans les fautes</span></a>
-<nav aria-label="Principal"><a href="#lecons">Leçons</a><a href="#erreurs">Mes erreurs<b id="nb"></b></a><a href="#glossaire">Glossaire</a><a class="large" href="#association">L’association</a></nav></header>
+<nav aria-label="Principal"><a href="#lecons">Leçons</a><a href="#erreurs">Mes erreurs<b id="nb"></b></a><a href="#glossaire">Glossaire</a><a href="#association">L’association</a></nav></header>
 
 <style>
 .hero{background:var(--violet);color:#fff;display:grid;gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(32px,5vw,76px)}
-.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:800}.hero p{font-size:19px;max-width:34em;margin:18px 0 24px}
+.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:800}.hero>div:first-child p{font-size:19px;max-width:34em;margin:18px 0 24px}
 .hero>div:first-child .btn,.hero>div:first-child .btn.vide{background:#fff!important;color:#34236f;border-color:#fff!important}.hero>div:first-child .btn.vide{background:none!important;color:#fff}
-.hero .outils{margin-top:24px}.hero .accents{display:none!important}.hero .ex .btn{background:#fff!important;border-color:#fff!important;color:#34236f}.hero .ex .btn.vide{background:none!important;color:#fff}
+.hero>div:first-child .outils{margin-top:24px}#essai .outils{position:static}#essai{min-height:380px}.hero .accents{display:none!important}
 @media(min-width:900px){.hero{grid-template-columns:5fr 6fr}}
 </style>
 <main id="accueil">
@@ -50,7 +52,7 @@
 </div></section>
 
 <style>
-#lecons{background:var(--pale)}
+#lecons{background:var(--pale)}#som{min-height:560px}
 .cherche{display:block;width:100%;max-width:560px;font:inherit;min-height:50px;padding:10px 16px;margin:20px 0 28px;border:2px solid var(--bord);border-radius:8px;background:var(--bg);color:inherit}
 .som{display:grid;align-content:start}
 .som button{font-family:inherit;font-weight:600;font-size:18px;line-height:1.3;text-align:left;color:inherit;background:none;border:0;border-bottom:1px solid var(--ligne);padding:14px 10px;min-height:56px;display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;cursor:pointer}
@@ -86,19 +88,16 @@
 <style>
 .page h2 small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px}
 .fil{margin:0 0 10px;color:var(--mute)}.page{padding-top:clamp(20px,3vw,40px);min-height:70vh}.page h1{font-size:clamp(29px,3.8vw,44px);font-weight:800}
-.duo{display:grid;gap:26px}.duo.seul{margin-top:24px}
-.voisins{border-top:1px solid var(--ligne);padding-top:16px}.voisins h2{font-size:18px;margin-bottom:6px}.voisins h3{font-size:15px;font-weight:600;line-height:1.3;color:var(--mute);margin:16px 0 2px}.voisins a{display:block;padding:9px 0;min-height:44px;color:var(--ink);text-decoration:none}.voisins a:hover{text-decoration:underline}.voisins [aria-current]{font-weight:800;color:var(--lien)}@media(min-width:900px){.duo:not(.seul){grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:48px}.duo .ex{grid-column:2;grid-row:1/span 2}.duo .regle{align-self:start}}
-@media(max-width:899px){.voisins{order:3}}
+.couverture{background:var(--violet);color:#fff;padding-bottom:64px}.couverture>.fil,.couverture h2 small{color:#dcd6f5}.couverture>.fil a,.couverture h2>a{color:#fff}.couverture :focus-visible{outline-color:#fff}.couverture .cahier :focus-visible{outline-color:var(--lien)}
+.couverture section>h2{font-size:23px;margin:36px 0 14px}.couverture h1:not(.titre){margin-bottom:14px}.couverture+footer{border-top:1px solid #ffffff40}
+.couverture>.btn{background:#fff!important;color:#34236f;border-color:#fff!important}
 .club{display:grid;gap:24px 56px;margin-top:24px}.club img{width:min(260px,60vw);height:auto;border-radius:8px}
 @media(min-width:760px){.club{grid-template-columns:260px minmax(0,1fr)}}
 .liens{display:flex;flex-wrap:wrap;gap:0 24px;margin:0 0 14px;padding:0;list-style:none}.liens a{display:inline-block;padding:10px 0}
-dialog i{color:var(--rouge)}dialog em{font-style:normal}
-dialog{max-width:min(520px,calc(100vw - 32px));border:0;border-radius:10px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 100vmax #0008}dialog::backdrop{background:none}
 footer{background:var(--violet);color:#fff;font-size:15px;padding-block:28px!important}footer p{margin:0;max-width:75ch}footer a{color:#fff}
 </style>
-<main id="page" class="band page" hidden></main>
+<main id="page" class="band page" hidden><p role="status">Chargement…</p></main>
 <footer class="band"><ul class="liens"><li><a href="#association">L’association Richelieu</a></li><li><a href="https://richelieurope.eu/" target="_blank" rel="noopener">Site du Richelieu International Europe</a></li><li><a href="https://www.facebook.com/richelieurope/" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://www.youtube.com/channel/UCBnv2ptzeSUU2tDnp9eWl0g" target="_blank" rel="noopener">YouTube</a></li><li><a href="mailto:richelieu.val@orange.fr">Écrire au Club</a></li><li><a href="app/">Ouvrir l’appli pour téléphone</a></li></ul>
-<p>© Club Richelieu Valenciennes-Hainaut. Suivant la loi du 11 mars 1957 (alinéa 1er de l’article 40), toute représentation ou reproduction intégrale ou partielle faite sans le consentement du Club Richelieu Valenciennes-Hainaut est illicite et sera soumise à des poursuites judiciaires.</p><p style="margin-top:10px">Version de démonstration ; le site d'origine est <a href="https://lfslf.org/">lfslf.org</a>.</p></footer>
-<dialog id="def" aria-label="Définition"><div></div><button class="btn vide" id="ferme">Fermer</button></dialog>
+<p>© Club Richelieu Valenciennes-Hainaut. Suivant la loi du 11 mars 1957 (alinéa 1er de l’article 40), toute représentation ou reproduction intégrale ou partielle faite sans le consentement du Club Richelieu Valenciennes-Hainaut est illicite et sera soumise à des poursuites judiciaires.</p><p style="margin-top:10px"><a href="old/">Voir l’ancienne présentation</a>. Version de démonstration ; le site d'origine est <a href="https://lfslf.org/">lfslf.org</a>.</p></footer>
 <script src="commun.js"></script><script src="site.js"></script>
 </body></html>

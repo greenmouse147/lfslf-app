@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const lecons = require('../lecons.json'), glossaire = require('../glossaire.json');
+/* À l'écran, les espaces avant « : ; ! ? » sont insécables. */
+const net = s => s.replace(/\u00a0/g, ' ');
 
 test('le site et l\'appli affichent les mêmes 96 leçons, sous les mêmes titres', async ({ page }) => {
   const chapitres = [...new Set(lecons.map(l => l.chapitre))], site = [], appli = [];
@@ -16,7 +18,7 @@ test('le site et l\'appli affichent les mêmes 96 leçons, sous les mêmes titre
     await expect(page.locator('#bar h1')).toHaveText(chapitres[i]);
     appli.push(...await page.locator('.lig:not(.renvoi) > span:first-child').allTextContents());
   }
-  expect(site).toEqual(lecons.map(l => l.titre));
+  expect(site.map(net)).toEqual(lecons.map(l => net(l.titre)));
   expect(appli).toEqual(site);
 });
 
@@ -26,7 +28,7 @@ for (const largeur of [360, 720, 1360]) test(`accueils à ${largeur} px : aucun 
   await page.setViewportSize({ width: largeur, height: 800 });
   for (const url of ['./', 'app/', 'app/#/g', './#association', 'app/#/a', 'app/#/e']) {
     await page.goto(url);
-    await page.locator('#som button:visible, .chap, .glo > div, .asso, #view > p').first().waitFor();
+    await page.locator('#som button:visible, .chap, .glo > div, .asso, #view p:not(:empty)').first().waitFor();
     for (const img of await page.locator('.equipe img:visible').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(e => e.naturalWidth)).toBeGreaterThan(0);
@@ -74,7 +76,9 @@ test('appli : les réponses en cours survivent au glossaire et au rechargement',
   await page.goto('app/#/l/formes/accord_pp_avoir/7/1');
   await page.locator('.ph input').first().fill('pesé');
   await page.locator('.regle a').first().click();
+  await page.locator('dialog .btn').click();
   await page.locator('.back').click();
+  await page.goBack();
   await expect(page.locator('.ph input').first()).toHaveValue('pesé');
   await page.reload();
   await expect(page.locator('.ph input').first()).toHaveValue('pesé');
@@ -84,7 +88,7 @@ for (const v of [
   { nom: 'site', lecon: './#lecon-1-1-1-3', erreurs: './#erreurs', racine: '#page' },
   { nom: 'appli', lecon: 'app/#/l/accords_grammaticaux/adj_nom/1/3', erreurs: 'app/#/e', racine: '#view' },
 ]) test(`${v.nom} : après un zéro, recommencer est mis en avant et les phrases vont dans « Mes erreurs »`, async ({ page }) => {
-  const phrases = lecons[0].niveaux[2].phrases, champs = page.locator(`${v.racine} .ph input`), corriger = page.locator(`${v.racine} .outils .btn`).first();
+  const phrases = lecons[0].niveaux[2].phrases, champs = page.locator(`${v.racine} .ph input`), corriger = page.locator(`${v.racine} .corriger`);
   await page.goto(v.lecon);
   await expect(page.locator('.regle summary')).toHaveText('Revoir la règle');
   await expect(champs).toHaveCount(phrases.flatMap(p => p[1]).length);
@@ -92,6 +96,7 @@ for (const v of [
   await corriger.click();
   await expect(page.locator(`${v.racine} .mot`)).toBeFocused();
   await expect(page.locator(`${v.racine} .outils .btn:not(.vide)`)).toHaveText('Recommencer');
+  await expect(page.locator(`${v.racine} .obs`)).toHaveText('Relis la règle, puis recommence.');
   await page.goto(v.erreurs);
   await expect(page.locator(`${v.racine} .ph`)).toHaveCount(phrases.length);
   await expect(page.locator(`${v.racine} h2 small`)).toHaveText(lecons[0].groupe);
@@ -99,6 +104,8 @@ for (const v of [
   for (let i = 0; i < rep.length; i++) await champs.nth(i).fill(rep[i]);
   await corriger.click();
   await expect(page.locator(`${v.racine} .note`)).toHaveText(`${rep.length}/${rep.length}`);
+  await page.getByRole('button', { name: 'Ranger ces phrases' }).click();
+  await expect(page.locator(v.racine)).toContainText('Rien à reprendre');
   await page.reload();
   await expect(page.locator(v.racine)).toContainText('Rien à reprendre');
 });
@@ -112,7 +119,7 @@ test('la recherche trouve un mot de la règle, le chapitre affiche ses sous-titr
   await page.locator('#q').fill('faucon');
   await expect(page.locator('#som .lig')).toHaveCount(1);
   await page.goto('./#lecon-4-3-1-1');
-  await expect(page.locator('.voisins h3')).toHaveText([...new Set(lecons.filter(l => l.id.startsWith('4-') && l.groupe).map(l => l.groupe))]);
+  await expect(page.locator('.chapitre h3')).toHaveText([...new Set(lecons.filter(l => l.id.startsWith('4-') && l.groupe).map(l => l.groupe))]);
 });
 
 test('le cadre de saisie ne déborde pas sur les mots voisins', async ({ page }) => {
@@ -128,6 +135,8 @@ test('un renvoi au glossaire ouvre la bonne définition dans l\'appli', async ({
   const l = lecons.find(x => x.niveaux[0].regle.includes('#/g/')), id = l.niveaux[0].regle.match(/#\/g\/(\w+)/)[1];
   await page.goto(`app/#/l/${l.appli}/1`);
   await page.locator('.regle a').first().click();
+  await expect(page.locator('dialog')).toContainText(net(glossaire.find(g => g.id === id).texte.replace(/<[^>]+>/g, '')).slice(0, 12));
+  await page.goto(`app/#/g/${id}`);
   await expect(page.locator('.glo .hit')).toHaveAttribute('id', 'g-' + id);
   await expect(page.locator('.glo > div')).toHaveCount(glossaire.length);
 });
@@ -147,10 +156,93 @@ test.describe('hors connexion', () => {
     const l = lecons[0], rep = l.niveaux[0].phrases.flatMap(p => p[1].map(r => r[0]));
     await page.goto(`app/#/l/${l.appli}/1`);
     for (let i = 0; i < rep.length; i++) await page.locator('.ph input').nth(i).fill(rep[i]);
-    await page.locator('.outils .btn').click();
+    await page.locator('.corriger').click();
     await expect(page.locator('.note')).toHaveText(`${rep.length}/${rep.length}`);
     expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').length; })).toBe(2);
     await page.goto('app/#/g');
     await expect(page.locator('.glo > div')).toHaveCount(glossaire.length);
   });
+});
+
+for (const [nom, a, b, racine] of [['site', './#lecon-1-1-3-2', './#erreurs', '#page'], ['appli', 'app/#/l/' + lecons.find(l => l.id === '1-1-3').appli + '/2', 'app/#/e', '#view']]) {
+  test(`${nom} : cases vides signalées, règle par-dessus l'exercice, correction lisible sans la couleur`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto(a);
+    const champs = page.locator(`${racine} .ph input`), corriger = page.locator(`${racine} .corriger`);
+    await champs.first().fill('zzz');
+    await expect(corriger).toBeInViewport();
+    await page.locator(`${racine} .voir`).click();
+    await expect(page.locator('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(champs.first()).toHaveValue('zzz');
+    await corriger.click();
+    const n = await champs.count();
+    await expect(page.locator(`${racine} .oubli`)).toHaveCount(n - 1);
+    await expect(page.locator(`${racine} .mot`)).toBeInViewport();
+    /* Une saisie annule la demande : il faut de nouveau deux appuis. */
+    await champs.nth(1).fill('zzz');
+    await corriger.click();
+    await expect(page.locator(`${racine} .oubli`)).toHaveCount(n - 2);
+    await corriger.click();
+    await expect(page.locator(`${racine} .ph`).first()).toContainText('Faux');
+    await expect(page.locator(`${racine} .ph`).last()).toContainText('Sans réponse');
+  });
+
+  test(`${nom} : les réponses en cours de « Mes erreurs » sont gardées`, async ({ page }) => {
+    await page.goto(a);
+    const champs = page.locator(`${racine} .ph input`), corriger = page.locator(`${racine} .corriger`);
+    await champs.first().fill('zzz');
+    await corriger.click(); await corriger.click();
+    await page.goto(b);
+    await champs.nth(2).fill('noirs');
+    await page.reload();
+    await expect(champs.nth(2)).toHaveValue('noirs');
+  });
+}
+
+test('site : le bouton Retour ramène à la même hauteur, un lien direct n\'affiche pas l\'accueil', async ({ page }) => {
+  await page.goto('./#chapitre-4');
+  const lien = page.locator('.pan .lig').last();
+  await lien.scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => scrollY);
+  await lien.click();
+  await expect(page.locator('#page h1')).toBeFocused();
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, -1);
+  await page.route('**/lecons.json', r => r.abort());
+  await page.goto('about:blank');
+  await page.goto('./#lecon-1-1-1-1');
+  await expect(page.locator('#accueil')).toBeHidden();
+  await expect(page.locator('#page')).toContainText('n’ont pas pu être chargées');
+});
+
+for (const largeur of [375, 1360]) test(`site : l'accueil ne saute pas pendant le chargement (${largeur} px)`, async ({ page }) => {
+  await page.setViewportSize({ width: largeur, height: 800 });
+  await page.addInitScript(() => { window.cls = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { window.cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
+  await page.goto('./');
+  await page.locator('#som button').first().waitFor();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.cls)).toBeLessThan(.1);
+});
+
+test('le glossaire se filtre dans les deux versions', async ({ page }) => {
+  for (const url of ['./#glossaire', 'app/#/g']) {
+    await page.goto(url);
+    await page.locator('main:not([hidden]) .cherche[aria-label*="glossaire"]').fill('verbe');
+    const n = await page.locator('.glo > div:visible').count();
+    expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(glossaire.length);
+  }
+});
+
+test('l\'ancienne présentation (old/) s\'ouvre et corrige encore, site et appli', async ({ page }) => {
+  const manque = [], l = lecons[0], rep = l.niveaux[0].phrases.flatMap(p => p[1].map(r => r[0]));
+  page.on('response', r => { if (r.status() >= 400) manque.push(r.url()); });
+  page.on('pageerror', e => manque.push(e.message));
+  for (const [url, racine] of [['old/#lecon-1-1-1-1', '#page'], [`old/app/#/l/${l.appli}/1`, '#view']]) {
+    await page.goto(url);
+    for (let i = 0; i < rep.length; i++) await page.locator(`${racine} .ph input`).nth(i).fill(rep[i]);
+    await page.locator(`${racine} .outils .btn`).first().click();
+    await expect(page.locator(`${racine} .note`)).toHaveText(`${rep.length}/${rep.length}`);
+  }
+  expect(manque).toEqual([]);
 });

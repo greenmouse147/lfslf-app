@@ -6,6 +6,7 @@ Nouvelle version de [lfslf.org](https://lfslf.org/), entièrement statique : 96 
 |---|---|---|
 | racine | Site web, téléphone et ordinateur | https://greenmouse147.github.io/lfslf-app/ |
 | `app/` | Appli installable (PWA), utilisable hors connexion | https://greenmouse147.github.io/lfslf-app/app/ |
+| `old/` | Ancienne présentation du site et de l'appli, gardée pour comparer | https://greenmouse147.github.io/lfslf-app/old/ |
 
 **Droits :** © Club Richelieu Valenciennes-Hainaut, textes de Thérèse Locqueneux, publiés ici avec l'accord du Club. Toute reproduction sans son consentement est interdite.
 
@@ -33,7 +34,7 @@ Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie qu
 
 ## Style et images
 
-`cahier.css` contient le style commun au site et à l'appli (couleurs, polices, feuille d'exercice). Les polices sont dans `polices/` (licence libre OFL), les photos de l'équipe dans `photos/`. L'icône est le logo du Club, repris de lfslf.org.
+`cahier.css` contient le style commun au site et à l'appli (couleurs, polices, cahier ouvert, correction qui s'écrit), et `commun.js` le code commun (exercice, « Mes erreurs », glossaire). `old/` a ses propres copies du style et du code, mais lit les mêmes textes et les mêmes scores. Les polices sont dans `polices/` (licence libre OFL), les photos de l'équipe dans `photos/`. L'icône est le logo du Club, repris de lfslf.org.
 
 ## À demander au Club
 
@@ -51,6 +52,10 @@ Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie qu
 - **Logo et photos** : confirmer l'accord du Club et des personnes photographiées.
 - **Tutoyer ou vouvoyer ?** Les boutons et messages tutoient le visiteur (« Lis la règle »), les textes du Club le vouvoient.
 - **Accents sur les majuscules du glossaire** : « COMPLETIVE », « INDEFINI », « REFLECHI »… Les écrire « COMPLÉTIVE », « INDÉFINI », « RÉFLÉCHI » ?
+- **Classement du glossaire** : « SENS CONJONCTIF » et « SENS DISJONCTIF » sont rangés à C et D. Écrire « CONJONCTIF (sens) » et « DISJONCTIF (sens) » ?
+- **« (neuf ) »** dans la leçon 1, niveau 1, phrase 2 : une espace en trop avant la parenthèse.
+- **Les mots du professeur** en haut de la copie : « Très bien ! », « Bien. Relis tes erreurs. », « Assez bien. Relis tes erreurs. », « Relis la règle, puis recommence. », « Reprends les leçons du chapitre. »
+- **Ancienne ou nouvelle présentation** : laquelle garder, ou les deux ?
 
 ## Prochaine étape : réunir les scores du site et de l'appli
 

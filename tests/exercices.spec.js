@@ -2,8 +2,8 @@ const { test, expect } = require('@playwright/test');
 const lecons = require('../lecons.json');
 
 const VERSIONS = {
-  site: { url: './', champs: '#page .ph input', bouton: '#page .outils .btn', note: '#page .note', adresse: (l, n) => `#lecon-${l.id}-${n}` },
-  appli: { url: 'app/', champs: '#view .ph input', bouton: '#view .outils .btn', note: '#view .note', adresse: (l, n) => `#/l/${l.appli}/${n}` },
+  site: { url: './', champs: '#page .ph input', bouton: '#page .corriger', note: '#page .note', adresse: (l, n) => `#lecon-${l.id}-${n}` },
+  appli: { url: 'app/', champs: '#view .ph input', bouton: '#view .corriger', note: '#view .note', adresse: (l, n) => `#/l/${l.appli}/${n}` },
 };
 const chapitres = [...new Set(lecons.map(l => l.chapitre))];
 
@@ -24,7 +24,7 @@ async function parcours({ exos, v }) {
   const pb = [];
   for (const { adresse, titre, rep } of exos) {
     location.hash = adresse;
-    if (!await attend(() => document.querySelectorAll(v.champs).length === rep.length && document.querySelector('h1:not([hidden] *)')?.textContent.includes(titre))) { pb.push(`${adresse} : exercice non affiché`); continue; }
+    if (!await attend(() => document.querySelectorAll(v.champs).length === rep.length && document.querySelector('h1:not([hidden] *)')?.textContent.replace(/\u00a0/g, ' ').includes(titre))) { pb.push(`${adresse} : exercice non affiché`); continue; }
     const champs = [...document.querySelectorAll(v.champs)];
     for (const [a, x] of [['autocorrect', 'off'], ['autocapitalize', 'none'], ['spellcheck', 'false']])
       if (champs.some(f => f.getAttribute(a) !== x)) pb.push(`${adresse} : ${a} actif`);
@@ -45,7 +45,7 @@ for (const [nom, v] of Object.entries(VERSIONS)) for (const largeur of [360, 720
     await page.setViewportSize({ width: largeur, height: 800 });
     await page.goto(v.url);
     const exos = lecons.filter(l => l.chapitre === c).flatMap(l => l.niveaux.map((x, k) => ({
-      adresse: v.adresse(l, k + 1), titre: l.bilan ? 'Bilan' : l.titre, rep: x.phrases.flatMap(p => p[1].map(r => r[0])),
+      adresse: v.adresse(l, k + 1), titre: l.bilan ? 'Bilan' : l.titre.replace(/\u00a0/g, ' '), rep: x.phrases.flatMap(p => p[1].map(r => r[0])),
     })));
     expect(await page.evaluate(parcours, { exos, v: { champs: v.champs, bouton: v.bouton, note: v.note } })).toEqual([]);
     expect(erreurs).toEqual([]);
@@ -68,4 +68,5 @@ for (const [nom, v] of Object.entries(VERSIONS)) test(`${nom} : majuscules et es
   await essai(rep.map((r, i) => i === k ? r.replace(/é/g, 'e') : r), rep.length - 1);
   await essai(rep.map((r, i) => i === k ? '<img src=x id=intrus>' : r), rep.length - 1);
   await expect(page.locator('#intrus')).toHaveCount(0);
+  await essai(rep.map(r => r + '.'), rep.length);
 });

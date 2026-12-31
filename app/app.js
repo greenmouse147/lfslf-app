@@ -3,9 +3,10 @@ const $ = s => document.querySelector(s);
 const view = $('#view'), bar = $('#bar');
 
 /* ---------- Leçons ---------- */
-let LESSONS = [], CHAPS = [], GLO = [];
+let LESSONS = [], CHAPS = [];
 /* id : ancien identifiant de l'appli (champ « appli »), c'est lui qui sert de clé aux scores enregistrés. */
 const prepare = ls => {
+  ls.forEach(l => { for (const x of ['chapitre', 'groupe', 'titre']) l[x] = insecable(l[x]); });
   CHAPS = [...new Set(ls.map(l => l.chapitre))];
   LESSONS = ls.map(l => ({
     id: l.appli, num: l.id, ci: CHAPS.indexOf(l.chapitre), gi: l.id.split('-')[1] - 1, chap: l.chapitre, group: l.groupe || l.titre,
@@ -35,18 +36,17 @@ function h(tag, attrs, ...kids) {
 
 /* ---------- Écrans ---------- */
 /* tag : 'b' quand l'écran a déjà son propre titre h1 */
-function setBar(title, back, tag = 'h1') {
+function setBar(title, back, tag = 'h1', onglet = title) {
   bar.replaceChildren(
     back ? h('a', { class: 'back', href: back, 'aria-label': 'Retour' }, '‹') : null || '',
     h(tag, {}, title));
-  document.title = title + ' – Sans les fautes';
+  document.title = onglet + ' – Sans les fautes';
 }
-const total = (l, n) => l.niveaux[n - 1].phrases.reduce((a, p) => a + p[1].length, 0);
+const note = (l, n) => { const k = `${l.id}/${n}`; return !state.done[k] ? null : { bon: state.best[k], t: total(l.niveaux[n - 1]) }; };
 const row = l => {
-  const d = doneCount(l), t = levels(l), k = n => `${l.id}/${n}`;
-  return h('a', { class: 'lig', href: `#/l/${l.id}/${Math.min(d + 1, t)}` }, h('span', {}, l.label),
-    h('span', { class: 'fait', role: 'img', 'aria-label': `${d} sur ${t} faits` }, Array.from({ length: t }, (_, i) =>
-      h('i', {}, !state.done[k(i + 1)] ? '' : state.best[k(i + 1)] === total(l, i + 1) ? '✓' : '·'))));
+  const a = h('a', { class: 'lig', href: `#/l/${l.id}/${Math.min(doneCount(l) + 1, levels(l))}` }, h('span', {}, l.label));
+  a.insertAdjacentHTML('beforeend', marques(l.niveaux.map((x, i) => note(l, i + 1))));
+  return a;
 };
 
 let installEvt = null;
@@ -73,14 +73,15 @@ function home() {
     last ? h('a', { class: 'resume', href: `#/l/${last.id}/${state.last.n}` }, h('span', {}, h('small', {}, 'Reprendre'), h('b', {}, last.label),
       h('i', {}, (last.single ? last.chap : last.group) + (last.bilan ? '' : ` · ${NIV[state.last.n - 1]}`)))) :
       h('a', { class: 'resume', href: `#/l/${first.id}/1` }, h('span', {}, h('small', {}, 'Pour commencer'), h('b', {}, first.label), h('i', {}, 'Lis la règle, puis complète trois phrases.'))),
+    nerr ? h('a', { class: 'btn vide', href: '#/e' }, `Mes erreurs : ${pl(nerr, 'phrase')} à revoir`) : '',
     h('input', { type: 'search', class: 'cherche', placeholder: 'Chercher une règle', 'aria-label': 'Chercher une règle', oninput: e => draw(e.target.value) }),
     list,
     a ? h('p', { class: 'total' }, `${a} exercice${a > 1 ? 's' : ''} fait${a > 1 ? 's' : ''} sur ${t}`) : '',
     installEvt && !standalone() ? h('button', { class: 'btn vide', onclick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; home(); } }, "Installer l'application") : '',
-    h('a', { class: 'btn vide', href: '#/e' }, nerr ? `Mes erreurs : ${pl(nerr, 'phrase')} à revoir` : 'Mes erreurs'),
+    nerr ? '' : h('a', { class: 'btn vide', href: '#/e' }, 'Mes erreurs'),
     h('a', { class: 'btn vide', href: '#/g' }, 'Glossaire'),
     h('a', { class: 'btn vide', href: '#/a' }, 'L’association Richelieu'),
-    h('footer', {}, '© Club Richelieu Valenciennes-Hainaut. Textes : Thérèse Locqueneux. Reproduction interdite sans le consentement du Club. ', h('a', { href: '../' }, 'Voir le site')));
+    h('footer', {}, '© Club Richelieu Valenciennes-Hainaut. Textes : Thérèse Locqueneux. Reproduction interdite sans le consentement du Club. ', h('a', { href: '../' }, 'Voir le site'), ' · ', h('a', { href: '../old/app/' }, 'Ancienne présentation')));
 }
 
 const renvoi = () => {
@@ -92,91 +93,88 @@ function chapter(ci) {
   const c = CHAPS[ci]; if (!c) return location.replace('#/');
   setBar(c, '#/');
   const all = LESSONS.filter(l => l.ci === ci);
-  view.replaceChildren(...[...new Set(all.map(l => l.gi))].map(gi => {
+  view.replaceChildren(h('p', { class: 'legende' }, LEGENDE), ...[...new Set(all.map(l => l.gi))].map(gi => {
     const ls = all.filter(l => l.gi === gi);
     return ls[0].single ? h('div', { class: 'list solo' }, ls[0].num === RENVOI.avant ? renvoi() : null, row(ls[0])) : h('section', {}, h('h2', {}, ls[0].group), h('div', { class: 'list' }, ls.map(row)));
   }));
 }
 
 /* ---------- Exercice ---------- */
-const html = (tag, attrs, code) => { const e = h(tag, attrs); e.innerHTML = code; return e; };   // code : passé par texte(), ou écrit dans commun.js
-const LIEN = '<a href="#/g/$1">', texte = s => riche(s, LIEN);
+const LIEN = '<a href="#/g/$1" data-def="$1">', texte = s => riche(s, LIEN);
 /* Une phrase ratée entre dans « Mes erreurs », une phrase réussie en sort. */
-const mark = (items, rates) => items.forEach(it => { if (rates.has(it)) state.err[it.ref] = 1; else delete state.err[it.ref]; });
-const best = (l, n) => {
-  const k = `${l.id}/${n}`;
-  return !state.done[k] ? '' : state.best[k] == null ? 'fait' : `meilleur : ${Math.round(state.best[k] / total(l, n) * 100)} %`;
-};
+const mark = (items, rates) => { items.forEach(it => { if (rates.has(it)) state.err[it.ref] = 1; else delete state.err[it.ref]; }); save(); };
 
 function lesson(id, n) {
   const l = byId(id); if (!l) return location.replace('#/');
   n = Math.min(Math.max(n || 1, 1), levels(l));
-  setBar(l.group, `#/c/${l.ci}`, 'b');
+  const k = `${id}/${n}`, ex = l.niveaux[n - 1], items = ex.phrases.map((p, i) => ({ p, ref: `${k}/${i}` })), titre = l.bilan ? `Bilan : ${l.chap.toLowerCase()}` : l.label;
+  setBar(l.chap, `#/c/${l.ci}`, 'b', titre);
   state.last = { id, n }; save();
-  const k = `${id}/${n}`, ex = l.niveaux[n - 1], items = ex.phrases.map((p, i) => ({ p, ref: `${k}/${i}` }));
   const i = LESSONS.indexOf(l), nx = n < levels(l) ? [l, n + 1] : LESSONS[i + 1] ? [LESSONS[i + 1], 1] : null;
-  const tabs = l.bilan ? '' : h('div', { class: 'niv' }, NIV.map((t, j) => h('a', { href: `#/l/${id}/${j + 1}`, 'aria-current': j + 1 === n ? 'step' : null }, t, h('small', {}, best(l, j + 1)))));
-  view.replaceChildren(
-    h('h1', {}, l.bilan ? `Bilan : ${l.chap}` : l.label), tabs,
-    l.bilan ? '' : h('details', { class: 'regle', open: n < 3 ? '' : null }, h('summary', {}, n < 3 ? 'La règle' : 'Revoir la règle'), html('div', {}, texte(l.niveaux[Math.min(n, 2) - 1].regle))),
-    feuille(items, {
-      id: 'ex', consigne: ex.consigne, bilan: l.bilan, lien: LIEN, refaire: true,
+  const regle = l.bilan ? '' : texte(l.niveaux[Math.min(n, 2) - 1].regle);
+  const vue = cahier({
+    titre, groupe: l.single ? '' : l.group, n, regle, onglets: l.bilan ? null : NIV.map((x, j) => ({ href: `#/l/${id}/${j + 1}`, note: note(l, j + 1) })),
+    feuille: feuille(items, {
+      id: 'ex', consigne: ex.consigne, bilan: l.bilan, lien: LIEN, refaire: true, regle,
       valeurs: state.brouillon[k], saisie: v => { state.brouillon[k] = v; save(); },
       corrige: ({ bon, rates }) => {
-        delete state.brouillon[k]; state.done[k] = 1; state.best[k] = Math.max(state.best[k] || 0, bon);
-        if (!l.bilan) mark(items, rates);
-        save();
-        if (tabs) tabs.children[n - 1].querySelector('small').textContent = best(l, n);
+        delete state.brouillon[k]; state.done[k] = 1; state.best[k] = Math.max(state.best[k] || 0, bon); save();
+        if (!l.bilan) { mark(items, rates); vue.querySelectorAll('.niv small')[n - 1].textContent = meilleur(note(l, n)); }
       },
-      fin: (bon, t) => bon >= t / 2 ? 'Relis les réponses barrées.' : l.bilan ? 'Reprends les leçons du chapitre, puis recommence.' : 'Relis la règle, puis recommence.',
+      fin: () => l.bilan ? '' : 'Les phrases ratées t’attendent dans « Mes erreurs ».',
       suite: () => nx ? `<a class="btn" href="#/l/${nx[0].id}/${nx[1]}">${nx[0] === l ? 'Exercice suivant' : 'Leçon suivante'}</a>` : '',
-      encore: () => { lesson(id, n); scrollTo(0, 0); }
-    }));
+      encore: () => { lesson(id, n); const x = view.querySelector('.ex'); x.scrollIntoView(); viser(x.querySelector('.consigne')); }
+    })
+  });
+  view.replaceChildren(vue);
 }
 
-function errors() {
-  setBar('Mes erreurs', '#/');
+/* Les phrases à revoir, regroupées par exercice. */
+const missed = () => {
   const par = new Map();
   Object.keys(state.err).forEach(ref => {
     const [, id, n, i] = ref.match(/^(.+)\/(\d+)\/(\d+)$/) || [], l = byId(id), p = l?.niveaux[n - 1]?.phrases[i], k = `${id}/${n}`;
-    if (p) par.set(k, [...(par.get(k) || []), { ref, p, l, n }]);
+    if (!p) return;
+    if (!par.has(k)) par.set(k, { cle: k, titre: l.label, groupe: l.single ? '' : l.group, href: `#/l/${k}`, consigne: l.niveaux[n - 1].consigne, regle: texte(l.niveaux[Math.min(n, 2) - 1].regle), items: [] });
+    par.get(k).items.push({ p, ref });
   });
-  const nb = [...par.values()].flat().length;
-  view.replaceChildren(
-    h('p', {}, nb ? `${pl(nb, 'phrase')} à reprendre. Une phrase réussie quitte la liste.` : 'Rien à reprendre pour le moment. Les phrases ratées dans une leçon viendront se ranger ici.'),
-    ...[...par].map(([k, xs]) => h('section', {},
-      h('h2', {}, h('a', { href: `#/l/${k}` }, xs[0].l.label), xs[0].l.single ? '' : h('small', {}, xs[0].l.group)),
-      feuille(xs, {
-        id: 'err-' + k, consigne: xs[0].l.niveaux[xs[0].n - 1].consigne, lien: LIEN, encore: errors,
-        corrige: ({ rates }) => { mark(xs, rates); save(); }, fin: () => 'Les phrases encore ratées restent dans la liste.'
-      }))));
+  return [...par.values()];
+};
+function errors() {
+  setBar('Mes erreurs', '#/');
+  view.replaceChildren(erreursVue({
+    groupes: missed, lien: LIEN, lire: ref => state.brouillon['err:' + ref], corrige: mark,
+    ecrire: (ref, v) => { if (v) state.brouillon['err:' + ref] = v; else delete state.brouillon['err:' + ref]; save(); }
+  }));
 }
 
 function glossary(id) {
   setBar('Glossaire', '#/');
-  bar.querySelector('.back').addEventListener('click', e => { if (id && history.length > 1) { e.preventDefault(); history.back(); } });
-  view.replaceChildren(h('div', { class: 'glo' }, GLO.map(g => html('div', { id: 'g-' + g.id, class: g.id === id ? 'hit' : null }, texte(g.texte)))));
-  if (id) document.getElementById('g-' + id)?.scrollIntoView({ block: 'center' });
+  view.replaceChildren(glossaireVue(id));
 }
 
 function association() {
   setBar('L’association Richelieu', '#/');
-  view.replaceChildren(h('img', { class: 'logo', src: 'icon-512.png', width: 512, height: 512, alt: 'Logo du Richelieu International Europe' }), html('div', {}, ASSOCIATION));
+  view.replaceChildren(h('img', { class: 'logo', src: 'icon-512.png', width: 512, height: 512, alt: 'Logo du Richelieu International Europe' }), h('div'));
+  view.lastChild.innerHTML = ASSOCIATION;
 }
 
-function route() {
+function route(e) {
   const p = location.hash.replace(/^#\/?/, '').split('/');
-  scrollTo(0, 0);
+  if (boite.open) boite.close();
+  document.body.className = p[0] === 'l' || p[0] === 'e' ? 'couverture' : '';
   if (p[0] === 'c') chapter(+p[1]);
   else if (p[0] === 'l') lesson(p.slice(1, 4).join('/'), +p[4]);
   else if (p[0] === 'g') glossary(p[1]);
   else if (p[0] === 'a') association();
   else if (p[0] === 'e') errors();
   else home();
+  placer(() => { const g = p[0] === 'g' && p[1] && document.getElementById('g-' + p[1]); if (g) g.scrollIntoView({ block: 'center' }); else scrollTo(0, 0); });
+  if (e) viser(document.querySelector('h1'));
 }
 const lit = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 Promise.all([lit('../lecons.json'), lit('../glossaire.json')]).then(([a, b]) => {
-  prepare(a); GLO = b;
+  prepare(a); definitions = b;
   addEventListener('hashchange', route);
   route();
 }).catch(() => {
