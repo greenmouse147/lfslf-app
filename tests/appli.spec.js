@@ -13,7 +13,7 @@ test('le site et l\'appli affichent les mêmes 96 leçons, sous les mêmes titre
   await expect(page.locator('.chap')).toHaveCount(chapitres.length);
   for (let i = 0; i < chapitres.length; i++) {
     await page.goto(`app/#/c/${i}`);
-    await expect(page.locator('#bar b')).toHaveText(chapitres[i]);
+    await expect(page.locator('#bar h1')).toHaveText(chapitres[i]);
     appli.push(...await page.locator('.lig:not(.renvoi) > span:first-child').allTextContents());
   }
   expect(site).toEqual(lecons.map(l => l.titre));
@@ -24,9 +24,9 @@ for (const largeur of [360, 720, 1360]) test(`accueils à ${largeur} px : aucun 
   const manque = [];
   page.on('response', r => { if (r.status() >= 400) manque.push(r.url()); });
   await page.setViewportSize({ width: largeur, height: 800 });
-  for (const url of ['./', 'app/', 'app/#/g', './#association', 'app/#/a']) {
+  for (const url of ['./', 'app/', 'app/#/g', './#association', 'app/#/a', 'app/#/e']) {
     await page.goto(url);
-    await page.locator('#som button:visible, .chap, .glo > div, .asso').first().waitFor();
+    await page.locator('#som button:visible, .chap, .glo > div, .asso, #view > p').first().waitFor();
     for (const img of await page.locator('.equipe img:visible').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(e => e.naturalWidth)).toBeGreaterThan(0);
@@ -68,6 +68,51 @@ test('association, réseaux et renvoi du chapitre 5 au chapitre 8, dans les deux
   await page.locator('#chap-5').click();
   await page.locator('.renvoi').click();
   await expect(page.locator('#page h1')).toHaveText("L'indicatif / Le subjonctif");
+});
+
+test('appli : les réponses en cours survivent au glossaire et au rechargement', async ({ page }) => {
+  await page.goto('app/#/l/formes/accord_pp_avoir/7/1');
+  await page.locator('.ph input').first().fill('pesé');
+  await page.locator('.regle a').first().click();
+  await page.locator('.back').click();
+  await expect(page.locator('.ph input').first()).toHaveValue('pesé');
+  await page.reload();
+  await expect(page.locator('.ph input').first()).toHaveValue('pesé');
+});
+
+for (const v of [
+  { nom: 'site', lecon: './#lecon-1-1-1-3', erreurs: './#erreurs', racine: '#page' },
+  { nom: 'appli', lecon: 'app/#/l/accords_grammaticaux/adj_nom/1/3', erreurs: 'app/#/e', racine: '#view' },
+]) test(`${v.nom} : après un zéro, recommencer est mis en avant et les phrases vont dans « Mes erreurs »`, async ({ page }) => {
+  const phrases = lecons[0].niveaux[2].phrases, champs = page.locator(`${v.racine} .ph input`), corriger = page.locator(`${v.racine} .outils .btn`).first();
+  await page.goto(v.lecon);
+  await expect(page.locator('.regle summary')).toHaveText('Revoir la règle');
+  await expect(champs).toHaveCount(phrases.flatMap(p => p[1]).length);
+  for (const c of await champs.all()) await c.fill('zzz');
+  await corriger.click();
+  await expect(page.locator(`${v.racine} .mot`)).toBeFocused();
+  await expect(page.locator(`${v.racine} .outils .btn:not(.vide)`)).toHaveText('Recommencer');
+  await page.goto(v.erreurs);
+  await expect(page.locator(`${v.racine} .ph`)).toHaveCount(phrases.length);
+  await expect(page.locator(`${v.racine} h2 small`)).toHaveText(lecons[0].groupe);
+  const rep = phrases.flatMap(p => p[1].map(r => r[0]));
+  for (let i = 0; i < rep.length; i++) await champs.nth(i).fill(rep[i]);
+  await corriger.click();
+  await expect(page.locator(`${v.racine} .note`)).toHaveText(`${rep.length}/${rep.length}`);
+  await page.reload();
+  await expect(page.locator(v.racine)).toContainText('Rien à reprendre');
+});
+
+test('la recherche trouve un mot de la règle, le chapitre affiche ses sous-titres', async ({ page }) => {
+  await page.goto('app/');
+  await page.locator('.cherche').fill('faucon');
+  await expect(page.locator('.lig')).toHaveCount(1);
+  await page.goto('./');
+  await page.locator('#som button').first().waitFor();
+  await page.locator('#q').fill('faucon');
+  await expect(page.locator('#som .lig')).toHaveCount(1);
+  await page.goto('./#lecon-4-3-1-1');
+  await expect(page.locator('.voisins h3')).toHaveText([...new Set(lecons.filter(l => l.id.startsWith('4-') && l.groupe).map(l => l.groupe))]);
 });
 
 test('un renvoi au glossaire ouvre la bonne définition dans l\'appli', async ({ page }) => {

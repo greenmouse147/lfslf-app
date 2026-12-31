@@ -15,7 +15,7 @@
 .top .large{display:none}@media(min-width:760px){.top .large{display:inline-block}}
 .top .marque{font-weight:800;margin-right:auto;padding:6px 10px 6px 0;display:flex;align-items:center;gap:10px}
 .top img{border-radius:6px;flex:none}.top [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-color:#ff6b7c}
-#nb:not(:empty){background:#fff;color:#b3142c;border-radius:99px;padding:1px 8px;font-weight:800;font-size:14px;margin-left:6px}
+#nb:not(:empty){display:inline-block;line-height:1.4;background:#fff;color:#b3142c;border-radius:99px;padding:1px 8px;font-weight:800;font-size:14px;margin-left:6px}
 @media(max-width:520px){.top{font-size:16px}.top .marque span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.top a{padding-inline:8px}}
 </style>
 <header class="top"><a class="marque" href="#accueil"><img src="app/icon-192.png" width="48" height="48" alt="Club Richelieu"><span>Sans les fautes</span></a>
@@ -25,7 +25,6 @@
 .hero{background:var(--violet);color:#fff;display:grid;gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(32px,5vw,76px)}
 .hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:800}.hero p{font-size:19px;max-width:34em;margin:18px 0 24px}
 .hero>div:first-child .btn,.hero>div:first-child .btn.vide{background:#fff!important;color:#34236f;border-color:#fff!important}.hero>div:first-child .btn.vide{background:none!important;color:#fff}
-.hero .feuille{box-shadow:10px 10px 0 #21154d}
 .hero .outils{margin-top:24px}.hero .accents{display:none!important}.hero .ex .btn{background:#fff!important;border-color:#fff!important;color:#34236f}.hero .ex .btn.vide{background:none!important;color:#fff}
 @media(min-width:900px){.hero{grid-template-columns:5fr 6fr}}
 </style>
@@ -85,9 +84,10 @@
 </main>
 
 <style>
+.page h2 small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px}
 .fil{margin:0 0 10px;color:var(--mute)}.page{padding-top:clamp(20px,3vw,40px);min-height:70vh}.page h1{font-size:clamp(29px,3.8vw,44px);font-weight:800}
 .duo{display:grid;gap:26px}.duo.seul{margin-top:24px}
-.voisins{border-top:1px solid var(--ligne);padding-top:16px}.voisins h2{font-size:18px;margin-bottom:6px}.voisins a{display:block;padding:9px 0;min-height:44px;color:var(--ink);text-decoration:none}.voisins a:hover{text-decoration:underline}.voisins [aria-current]{font-weight:800;color:var(--lien)}@media(min-width:900px){.duo:not(.seul){grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:48px}.duo .ex{grid-column:2;grid-row:1/span 2}.duo .regle{align-self:start}}
+.voisins{border-top:1px solid var(--ligne);padding-top:16px}.voisins h2{font-size:18px;margin-bottom:6px}.voisins h3{font-size:15px;font-weight:600;line-height:1.3;color:var(--mute);margin:16px 0 2px}.voisins a{display:block;padding:9px 0;min-height:44px;color:var(--ink);text-decoration:none}.voisins a:hover{text-decoration:underline}.voisins [aria-current]{font-weight:800;color:var(--lien)}@media(min-width:900px){.duo:not(.seul){grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:48px}.duo .ex{grid-column:2;grid-row:1/span 2}.duo .regle{align-self:start}}
 @media(max-width:899px){.voisins{order:3}}
 .club{display:grid;gap:24px 56px;margin-top:24px}.club img{width:min(260px,60vw);height:auto;border-radius:8px}
 @media(min-width:760px){.club{grid-template-columns:260px minmax(0,1fr)}}

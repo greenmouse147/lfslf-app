@@ -49,3 +49,17 @@ Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie qu
 - **« claires-voies »** dans le bilan du chapitre 1 : le singulier semble plus naturel.
 - **Mention légale** : la loi du 11 mars 1957 est aujourd'hui intégrée au Code de la propriété intellectuelle (article L122-4). L'actualiser ?
 - **Logo et photos** : confirmer l'accord du Club et des personnes photographiées.
+- **Tutoyer ou vouvoyer ?** Les boutons et messages tutoient le visiteur (« Lis la règle »), les textes du Club le vouvoient.
+- **Accents sur les majuscules du glossaire** : « COMPLETIVE », « INDEFINI », « REFLECHI »… Les écrire « COMPLÉTIVE », « INDÉFINI », « RÉFLÉCHI » ?
+
+## Prochaine étape : réunir les scores du site et de l'appli
+
+Aujourd'hui chacun garde sa progression : `lfslf-site` pour le site, `lfslf-1` pour l'appli. Les deux sont à la même adresse, donc un même navigateur peut lire les deux.
+
+1. **Un format commun**, `lfslf-2`, avec les identifiants courts (`1-1-1-2`) : meilleur score en pourcentage, phrases à revoir, réponses en cours, dernière leçon.
+2. **Une reprise unique** des deux anciens formats : le meilleur score l'emporte, les listes d'erreurs s'additionnent, un exercice fait sans note connue reste « fait ». Les anciennes clés ne sont pas effacées, elles servent de sauvegarde.
+3. **Un seul code** de lecture et d'écriture, dans `commun.js`, qui relit les données quand l'autre version est ouverte dans un second onglet.
+4. **Des tests** : reprise de chaque format, des deux ensemble, de données abîmées ; score fait sur le site visible dans l'appli, et inversement.
+5. **En option, un code à copier** pour passer sa progression d'un appareil à l'autre.
+
+Limite : sur iPhone, une appli installée sur l'écran d'accueil a son propre stockage, séparé de Safari. Là, seul le point 5 permet le transfert.

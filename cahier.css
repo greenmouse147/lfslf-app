@@ -9,7 +9,8 @@ html{scroll-padding-top:60px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h2{font-size:clamp(27px,3.4vw,38px);font-weight:800}
 a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em}
-:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}.top :focus-visible,#bar :focus-visible,.hero .btn:focus-visible,.resume:focus-visible,footer.band :focus-visible{outline-color:#fff}
+::placeholder{color:var(--mute);opacity:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:8px;border:2px solid var(--violet);background:var(--violet);color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer}
 .btn.vide{background:none;color:var(--ink);border-color:var(--bord)}.btn:hover{filter:brightness(1.15)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.vide){background:#6a50d0;border-color:#6a50d0}}:root[data-theme=dark] .btn:not(.vide){background:#6a50d0;border-color:#6a50d0}
@@ -24,6 +25,7 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em}
 .ph>b:first-child{position:absolute;left:calc(-14px - var(--marge));width:calc(var(--marge) - 10px);text-align:right;font-weight:400;color:var(--rouge)}
 .ph input{font:15px/1.4 var(--main);height:38px;padding:0 8px;border:0;border-bottom:2px solid var(--lien);border-radius:4px 4px 0 0;background:var(--pale);color:var(--lien);max-width:100%;vertical-align:middle}
 .ph input{font-size:16px}
+.colle{white-space:nowrap}.colle input{max-width:calc(100% - 1.4em)}
 .ph .bon,.ph .faux,.ph .rep{font-family:var(--main);font-size:.92em}.ph .bon{color:var(--lien)}.ph .bon::after{content:" ✓";color:var(--rouge);font-family:inherit}.ph .faux{color:var(--mute);text-decoration:line-through 2px var(--rouge)}.ph .rep{color:var(--rouge)}
 .ph i{color:var(--mute)}
 .note{position:absolute;right:16px;top:4px;font:30px/1.3 var(--main);color:var(--rouge);transform:rotate(-5deg)}
