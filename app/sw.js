@@ -1,4 +1,4 @@
-/* Réseau d'abord, copie locale en secours : une mise à jour publiée est visible dès le rechargement. */
+/* Réseau d'abord, copie locale en secours : une mise à jour publiée est visible dès le rechargement, sauf réseau très lent. */
 const C = 'lfslf-app-2';
 const FILES = ['./', 'app.css', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   '../cahier.css', '../polices/atkinson.woff2', '../polices/playwrite.woff2', '../commun.js', '../lecons.json', '../glossaire.json']
@@ -11,8 +11,13 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   const u = e.request.url.split(/[?#]/)[0];
   if (e.request.method !== 'GET' || !(u.startsWith(self.registration.scope) || FILES.includes(u))) return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
-    if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(C).then(c => c.put(e.request, k))); }
+  const reseau = fetch(e.request, { cache: 'no-cache' }).then(async r => {
+    if (r.ok) { const k = r.clone(); await (await caches.open(C)).put(e.request, k); }
     return r;
-  }).catch(async err => (await (await caches.open(C)).match(e.request, { ignoreSearch: true })) || Promise.reject(err)));
+  });
+  const locale = async () => { const c = await caches.open(C); return await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' ? c.match(self.registration.scope) : undefined); };
+  e.waitUntil(reseau.catch(() => {}));
+  /* Réseau trop lent : au bout de 2,5 s on affiche la copie locale, la mise à jour se termine derrière. */
+  e.respondWith(Promise.race([reseau, new Promise(ok => setTimeout(ok, 2500))])
+    .then(async r => r || await locale() || reseau, async err => await locale() || Promise.reject(err)));
 });

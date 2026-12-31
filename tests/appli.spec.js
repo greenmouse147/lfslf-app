@@ -50,9 +50,9 @@ test('les anciens scores de l\'appli et du site sont conservés', async ({ page 
   await expect(page.locator('.resume')).toContainText('Cas général');
   await expect(page.locator('.total')).toHaveText('2 exercices faits sur 268');
   await page.goto('app/#/c/0');
-  await expect(page.locator('.lig').first().locator('.fait')).toHaveAttribute('aria-label', '2 sur 3 faits');
+  await expect(page.locator('.lig').first().locator('.fait')).toHaveAttribute('aria-label', /^2 sur 3 faits/);
   await page.goto('./#lecons');
-  await expect(page.locator('.pan .lig').first().locator('.fait')).toHaveAttribute('aria-label', '1 sur 3 faits');
+  await expect(page.locator('.pan .lig').first().locator('.fait')).toHaveAttribute('aria-label', /^1 sur 3 faits/);
 });
 
 test('association, réseaux et renvoi du chapitre 5 au chapitre 8, dans les deux versions', async ({ page }) => {
@@ -251,4 +251,64 @@ test('l\'ancienne présentation (old/) s\'ouvre et corrige encore, site et appli
     await expect(page.locator(`${racine} .note`)).toHaveText(`${rep.length}/${rep.length}`);
   }
   expect(manque).toEqual([]);
+});
+
+const VUES = [['site', './', '#lecon-1-1-1-', 'lfslf-site', '#page', '#go'], ['appli', 'app/', '#/l/accords_grammaticaux/adj_nom/1/', 'lfslf-1', '#view', '.resume']];
+const remplir = async (page, racine, n) => {
+  const rep = lecons[0].niveaux[n - 1].phrases.flatMap(p => p[1].map(r => r[0])), champs = page.locator(`${racine} .ph input`);
+  await expect(champs).toHaveCount(rep.length);
+  for (let i = 0; i < rep.length; i++) await champs.nth(i).fill(rep[i]);
+};
+for (const [nom, base, lecon, cle, racine, reprendre] of VUES) {
+  test(`${nom} : un double clic n'efface pas la correction et ne saute pas l'avertissement`, async ({ page }) => {
+    await page.goto(base + lecon + '1');
+    await page.locator(`${racine} .corriger`).dblclick();
+    await expect(page.locator(`${racine} .oubli`)).toHaveCount(3);
+    await remplir(page, racine, 1);
+    await page.locator(`${racine} .corriger`).dblclick();
+    await expect(page.locator(`${racine} .note`)).toHaveText('3/3');
+    await page.goto(base);
+    await expect(page.locator(reprendre)).toHaveAttribute('href', lecon + '2');
+  });
+
+  for (const [width, height] of [[390, 700], [1280, 720]]) test(`${nom} : au clavier, la barre du bas ne cache jamais le champ (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + lecon + '2');
+    const champs = page.locator(`${racine} .ph input`);
+    await champs.first().focus();
+    for (let i = 0; i < await champs.count(); i++) {
+      expect(await page.evaluate(r => document.querySelector(`${r} .outils`).getBoundingClientRect().top - document.activeElement.getBoundingClientRect().bottom, racine)).toBeGreaterThanOrEqual(0);
+      await page.keyboard.press('Enter');
+    }
+  });
+
+  test(`${nom} : sauvegarde abîmée, deux onglets, recherche « leur »`, async ({ page, context }) => {
+    await page.addInitScript(k => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.setItem(k, '{"err":null,"score":null,"done":[],"best":3,"brouillon":null,"vu":7,"last":4}'); } }, cle);
+    await page.goto(base + lecon + '1');
+    await remplir(page, racine, 1);
+    const autre = await context.newPage();
+    await autre.goto(base + lecon + '2');
+    await remplir(autre, racine, 2);
+    await page.locator(`${racine} .corriger`).click();
+    await autre.locator(`${racine} .corriger`).click();
+    await autre.goto(base);
+    await autre.locator('.cherche').fill('leur');
+    await expect(autre.locator('.lig').first()).toContainText('leur / leurs');
+    const s = await autre.evaluate(k => JSON.parse(localStorage.getItem(k)), cle);
+    expect(Object.keys(s.score || s.done)).toHaveLength(2);
+  });
+}
+
+test('site : le retour au chapitre montre ses leçons, le menu du téléphone tient sur une ligne', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 800 });
+  await page.goto('./#chapitre-8');
+  await expect(page.locator('.pan .lig').first()).toBeInViewport();
+  await page.evaluate(() => { const err = {}; for (let i = 0; i < 10; i++) { err[`1-1-1-2-${i}`] = 1; err[`1-1-1-3-${i}`] = 1; } localStorage.setItem('lfslf-site', JSON.stringify({ err })); });
+  for (const width of [360, 375, 768, 830]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('about:blank');
+    await page.goto('./');
+    await expect(page.locator('#nb')).toHaveText(/\d+/);
+    expect(await page.locator('.top nav a').evaluateAll(as => new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size)).toBe(1);
+  }
 });

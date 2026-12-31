@@ -48,7 +48,7 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em;text-wrap:pretty
 .lignes{margin-left:calc(var(--e) * -1);padding:0 0 24px var(--e);background:repeating-linear-gradient(transparent 0 30px,var(--gros) 30px 31px,transparent 31px 48px),repeating-linear-gradient(transparent 0 6px,var(--fin) 6px 7px,transparent 7px 12px),repeating-linear-gradient(90deg,transparent 0 47px,var(--fin) 47px 48px)}
 .ph{position:relative;line-height:48px}
 .ph>b:first-child{position:absolute;left:calc(var(--m) * -1 - var(--e));width:calc(var(--m) - 10px);text-align:right;font-weight:400;color:var(--mute)}
-.ph input{height:44px;padding:0 6px;border:0;border-radius:3px;background:color-mix(in srgb,var(--lien) 11%,var(--bg));font:16px/44px var(--main);color:var(--lien);max-width:100%;vertical-align:baseline}
+.ph input{height:44px;padding:0 6px;border:0;border-radius:3px;background:color-mix(in srgb,var(--lien) 11%,var(--bg));font:16px/44px var(--main);color:var(--lien);max-width:100%;vertical-align:baseline;box-shadow:inset 0 -2px var(--bord)}
 /* Cadre de saisie à l'intérieur du champ, pour ne pas mordre sur les mots voisins ; violet, le rouge est réservé aux corrections */
 .ph input:focus-visible{outline:2px solid var(--lien);outline-offset:-2px}
 .ph input.oubli{background:color-mix(in srgb,var(--rouge) 16%,var(--bg))}
@@ -63,7 +63,11 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em;text-wrap:pretty
 .mot{flex-basis:100%;margin:0}.mot:empty{display:none}
 .accents{display:none;gap:4px;flex-wrap:wrap;flex-basis:100%}.accents button{font-family:inherit;font-size:19px;line-height:1;padding:0;width:34px;height:36px;border:1px solid var(--bord);border-radius:6px;background:var(--bg);color:inherit;cursor:pointer}
 @media(hover:hover) and (pointer:fine){.accents{display:flex}}
-.pages:not(.une) .voir{display:none}
+.pages:not(.une) .voir,.aller{display:none}
+/* Sous la barre, la page de droite reste blanche au lieu de reprendre la marge rouge */
+.droite{overflow:clip}.droite .outils::after{content:"";position:absolute;inset:100% 0 auto;height:4000px;background:var(--bg)}
+/* Contraste élevé de Windows : les fonds disparaissent, il faut un vrai cadre et une vraie rature */
+@media(forced-colors:active){.ph input,dialog{border:1px solid}.faux{text-decoration:line-through}}
 
 /* La correction s'écrit : --d est le rang de la réponse, --pas le temps entre deux réponses */
 @keyframes raye{from{background-size:0 2px}}
@@ -82,6 +86,7 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em;text-wrap:pretty
 .pages:not(.une){grid-template:auto/minmax(0,1fr)}.pages:not(.une)::after{display:none}
 .pages .droite{--m:40px;--e:10px;grid-column:1;grid-row:auto;padding-right:12px}
 .gauche{padding:48px 12px 0 50px;background:linear-gradient(90deg,transparent 38px,var(--marge) 38px 40px,transparent 40px)}.cahier .titre{font-size:22px}
+.aller{display:flex;width:100%;margin:12px 0;min-height:48px;background:var(--bg)}
 .chapitre{order:3;padding:24px 16px 48px}
 .copie{grid-template-columns:92px 1fr}.note{font-size:21px}.serree{font-size:17px}.obs{font-size:15px;line-height:26px}
 .droite .outils{margin-right:-12px;padding:10px 12px}.pages:not(.une) .voir{display:inline-flex}.droite .outils .btn{flex:1 1 130px;padding-inline:8px}

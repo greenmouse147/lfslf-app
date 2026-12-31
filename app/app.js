@@ -17,8 +17,11 @@ const byId = id => LESSONS.find(l => l.id === id);
 const levels = l => l.niveaux.length;
 /* ---------- Progression (sur ce téléphone) ---------- */
 /* done et best : exercices faits et meilleur nombre de bonnes réponses ; err : phrases à revoir ; brouillon : réponses en cours. */
-let state = { done: {}, best: {}, err: {}, brouillon: {}, last: null };
-try { state = Object.assign(state, JSON.parse(localStorage.getItem('lfslf-1') || '{}')); } catch (e) {}
+let state;
+const relis = () => { state = relire('lfslf-1', { done: {}, best: {}, err: {}, brouillon: {}, last: null }); };
+relis();
+/* Un autre onglet vient d'enregistrer : on repart de ses scores au lieu de les écraser. */
+addEventListener('storage', e => { if (e.key === 'lfslf-1') relis(); });
 const save = () => { try { localStorage.setItem('lfslf-1', JSON.stringify(state)); } catch (e) {} };
 const doneCount = l => { let c = 0; for (let n = 1; n <= levels(l); n++) if (state.done[`${l.id}/${n}`]) c++; return c; };
 const ratio = ls => { const t = ls.reduce((a, l) => a + levels(l), 0); return [ls.reduce((a, l) => a + doneCount(l), 0), t]; };
@@ -44,12 +47,12 @@ function setBar(title, back, tag = 'h1', onglet = title) {
 }
 const note = (l, n) => { const k = `${l.id}/${n}`; return !state.done[k] ? null : { bon: state.best[k], t: total(l.niveaux[n - 1]) }; };
 const row = l => {
-  const a = h('a', { class: 'lig', href: `#/l/${l.id}/${Math.min(doneCount(l) + 1, levels(l))}` }, h('span', {}, l.label));
+  const a = h('a', { class: 'lig', href: `#/l/${l.id}/${Math.max(1, l.niveaux.findIndex((x, i) => !state.done[`${l.id}/${i + 1}`]) + 1)}` }, h('span', {}, l.label));
   a.insertAdjacentHTML('beforeend', marques(l.niveaux.map((x, i) => note(l, i + 1))));
   return a;
 };
 
-let installEvt = null;
+let installEvt = null, demande = '';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (LESSONS.length && (!location.hash || location.hash === '#/')) route(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
@@ -58,6 +61,7 @@ function home() {
   const [a, t] = ratio(LESSONS), last = state.last && byId(state.last.id), first = LESSONS[0], nerr = Object.keys(state.err).length;
   const list = h('div', { class: 'list' });
   const draw = q => {
+    demande = q;
     const words = plat(q).split(/\s+/).filter(Boolean);
     if (!words.length) return list.replaceChildren(...CHAPS.map((ct, ci) => {
       const [x, y] = ratio(LESSONS.filter(l => l.ci === ci));
@@ -66,15 +70,15 @@ function home() {
     const hits = cherche(LESSONS, words, l => `${l.chap} ${l.group} ${l.label}`);
     list.replaceChildren(...(hits.length ? hits.map(l => {
       const r = row(l); r.firstChild.append(h('small', {}, l.single ? l.chap : l.group)); return r;
-    }) : [h('p', { class: 'empty' }, 'Aucune leçon ne correspond. Essaie « participe » ou « subjonctif ».')]));
+    }) : [h('p', { class: 'empty', role: 'status' }, 'Aucune leçon ne correspond. Essaie « participe » ou « subjonctif ».')]));
   };
-  draw('');
+  draw(demande);
   view.replaceChildren(
     last ? h('a', { class: 'resume', href: `#/l/${last.id}/${state.last.n}` }, h('span', {}, h('small', {}, 'Reprendre'), h('b', {}, last.label),
       h('i', {}, (last.single ? last.chap : last.group) + (last.bilan ? '' : ` · ${NIV[state.last.n - 1]}`)))) :
       h('a', { class: 'resume', href: `#/l/${first.id}/1` }, h('span', {}, h('small', {}, 'Pour commencer'), h('b', {}, first.label), h('i', {}, 'Lis la règle, puis complète trois phrases.'))),
     nerr ? h('a', { class: 'btn vide', href: '#/e' }, `Mes erreurs : ${pl(nerr, 'phrase')} à revoir`) : '',
-    h('input', { type: 'search', class: 'cherche', placeholder: 'Chercher une règle', 'aria-label': 'Chercher une règle', oninput: e => draw(e.target.value) }),
+    h('input', { type: 'search', class: 'cherche', placeholder: 'Chercher une règle', 'aria-label': 'Chercher une règle', value: demande, oninput: e => draw(e.target.value) }),
     list,
     a ? h('p', { class: 'total' }, `${a} exercice${a > 1 ? 's' : ''} fait${a > 1 ? 's' : ''} sur ${t}`) : '',
     installEvt && !standalone() ? h('button', { class: 'btn vide', onclick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; home(); } }, "Installer l'application") : '',
@@ -106,7 +110,7 @@ const mark = (items, rates) => { items.forEach(it => { if (rates.has(it)) state.
 
 function lesson(id, n) {
   const l = byId(id); if (!l) return location.replace('#/');
-  n = Math.min(Math.max(n || 1, 1), levels(l));
+  n = Math.min(Math.max(Math.floor(n) || 1, 1), levels(l));
   const k = `${id}/${n}`, ex = l.niveaux[n - 1], items = ex.phrases.map((p, i) => ({ p, ref: `${k}/${i}` })), titre = l.bilan ? `Bilan : ${l.chap.toLowerCase()}` : l.label;
   setBar(l.chap, `#/c/${l.ci}`, 'b', titre);
   state.last = { id, n }; save();
@@ -118,10 +122,12 @@ function lesson(id, n) {
       id: 'ex', consigne: ex.consigne, bilan: l.bilan, lien: LIEN, refaire: true, regle,
       valeurs: state.brouillon[k], saisie: v => { state.brouillon[k] = v; save(); },
       corrige: ({ bon, rates }) => {
-        delete state.brouillon[k]; state.done[k] = 1; state.best[k] = Math.max(state.best[k] || 0, bon); save();
+        delete state.brouillon[k]; state.done[k] = 1; state.best[k] = Math.max(state.best[k] || 0, bon);
+        if (nx && bon >= items.reduce((a, it) => a + it.p[1].length, 0) / 2) state.last = { id: nx[0].id, n: nx[1] };
+        save();
         if (!l.bilan) { mark(items, rates); vue.querySelectorAll('.niv small')[n - 1].textContent = meilleur(note(l, n)); }
       },
-      fin: () => l.bilan ? '' : 'Les phrases ratées t’attendent dans « Mes erreurs ».',
+      fin: () => l.bilan ? `Ces fautes ne vont pas dans « Mes erreurs ». Revois les <a href="#/c/${l.ci}">leçons du chapitre</a>.` : 'Les phrases ratées t’attendent dans « Mes erreurs ».',
       suite: () => nx ? `<a class="btn" href="#/l/${nx[0].id}/${nx[1]}">${nx[0] === l ? 'Exercice suivant' : 'Leçon suivante'}</a>` : '',
       encore: () => { lesson(id, n); const x = view.querySelector('.ex'); x.scrollIntoView(); viser(x.querySelector('.consigne')); }
     })

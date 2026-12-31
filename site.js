@@ -4,8 +4,9 @@ const $ = s => document.querySelector(s), accueil = $('#accueil'), page = $('#pa
 let L = [], chap = 1;
 
 /* Ce que le visiteur a fait, gardé dans son navigateur : scores, erreurs à revoir, réponses en cours. */
-let S = { score: {}, err: {}, brouillon: {}, vu: null };
-try { Object.assign(S, JSON.parse(localStorage.getItem('lfslf-site') || '{}')); } catch (e) {}
+let S;
+const relis = () => { S = relire('lfslf-site', { score: {}, err: {}, brouillon: {}, vu: null }); if (typeof S.vu !== 'string') S.vu = null; };
+relis();
 const garde = () => { try { localStorage.setItem('lfslf-site', JSON.stringify(S)); } catch (e) {} };
 
 
@@ -54,7 +55,7 @@ function compte() { const n = Object.keys(S.err).length; $('#nb').textContent = 
 const SITE = 'Le français, sans les fautes';
 function lecon(id, n) {
   const l = L.find(x => x.id === id), ex = l && l.niveaux[n - 1];
-  if (!ex) { location.hash = 'lecons'; return; }
+  if (!ex) { location.replace('#lecons'); return; }
   const c = +id.split('-')[0], vois = L.filter(x => x.chapitre === l.chapitre), k = cle(l, n), titre = l.bilan ? `Bilan : ${l.chapitre.toLowerCase()}` : l.titre;
   const regle = l.bilan ? '' : riche(l.niveaux[Math.min(n, 2) - 1].regle);
   chap = c; S.vu = k; garde();
@@ -68,11 +69,12 @@ function lecon(id, n) {
       id: k, consigne: ex.consigne, bilan: l.bilan, refaire: true, regle, valeurs: S.brouillon[k], saisie: v => { S.brouillon[k] = v; garde(); },
       corrige: ({ bon, t, rates }) => {
         delete S.brouillon[k]; S.score[k] = Math.max(S.score[k] || 0, bon / t);
+        if (sv && bon >= t / 2) S.vu = sv[0];
         if (l.bilan) garde(); else { marque(items, rates); vue.querySelectorAll('.niv small')[n - 1].textContent = meilleur(note(l, n)); }
         vue.querySelector('.chapitre [aria-current] .fait').outerHTML = cases(l);
       },
       encore: () => { lecon(id, n); const x = page.querySelector('.ex'); x.scrollIntoView(); viser(x.querySelector('.consigne')); },
-      fin: () => l.bilan ? '' : 'Les phrases ratées t’attendent dans « Mes erreurs ».', suite: () => sv ? `<a class="btn" href="#lecon-${sv[0]}">${sv[1]}</a>` : ''
+      fin: () => l.bilan ? `Ces fautes ne vont pas dans « Mes erreurs ». Revois les <a href="#chapitre-${c}">leçons du chapitre</a>.` : 'Les phrases ratées t’attendent dans « Mes erreurs ».', suite: () => sv ? `<a class="btn" href="#lecon-${sv[0]}">${sv[1]}</a>` : ''
     })
   });
   page.innerHTML = `<p class="fil"><a href="#lecons">Leçons</a> › <a href="#chapitre-${c}">${esc(l.chapitre)}</a></p>`;
@@ -109,9 +111,9 @@ function association() {
   page.innerHTML = `<h1>L’association Richelieu</h1><div class="club"><img src="app/icon-512.png" width="512" height="512" alt="Logo du Richelieu International Europe">${ASSOCIATION}</div>`;
 }
 
-const PAGES = { erreurs, glossaire, association };
+const PAGES = new Map(Object.entries({ erreurs, glossaire, association }));
 function route(e) {
-  const h = location.hash.slice(1), m = h.match(/^lecon-(\d+-\d+-\d+)-(\d)$/), c = h.match(/^chapitre-(\d+)$/), int = m || PAGES[h];
+  const h = location.hash.slice(1), m = h.match(/^lecon-(\d+-\d+-\d+)-(\d)$/), c = h.match(/^chapitre-(\d+)$/), int = m || PAGES.get(h);
   if (boite.open) boite.close();
   if (int && !L.length) return;
   document.documentElement.classList.remove('interne');
@@ -126,10 +128,12 @@ function route(e) {
     const v = S.vu && L.find(l => S.vu.startsWith(l.id + '-'));
     if (v) { $('#go').href = '#lecon-' + S.vu; $('#go').textContent = 'Reprendre : ' + v.titre; }
   }
-  placer(() => { const cible = c ? $(`#chap-${c[1]}`) : h === 'lecons' ? $('#lecons') : null; if (cible) cible.scrollIntoView(); else scrollTo(0, 0); });
+  placer(() => { const cible = c ? $(innerWidth < 900 ? `#chap-${c[1]}` : '#som') : h === 'lecons' ? $('#lecons') : null; if (cible) cible.scrollIntoView(); else scrollTo(0, 0); });
   if (e) viser(int ? page.querySelector('h1') : c || h === 'lecons' ? $('#lecons h2') : accueil.querySelector('h1'));
 }
 addEventListener('hashchange', route);
+/* Un autre onglet vient d'enregistrer : on repart de ses scores au lieu de les écraser. */
+addEventListener('storage', e => { if (e.key === 'lfslf-site') { relis(); compte(); } });
 
 const depart = d => {
   if (d && d.S) S = d.S;

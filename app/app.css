@@ -22,6 +22,6 @@ h2 small{display:block;font-size:15px;font-weight:400;margin-top:2px}
 .cherche{display:block;width:100%;font:inherit;min-height:50px;padding:10px 16px;margin:0 0 18px;border:2px solid var(--bord);border-radius:8px;background:var(--bg);color:inherit}
 #view>.btn{width:100%;margin-bottom:16px}.list~.btn{margin:12px 0 0!important}
 .total,.empty{color:var(--mute);margin:18px 0}
-footer{color:var(--mute);font-size:14px;margin-top:28px}
+footer{color:var(--mute);font-size:14px;margin-top:28px}footer a{display:inline-block;padding:10px 0}
 .glo{grid-template-columns:1fr;margin-top:0}.glo .hit{background:var(--pale);box-shadow:-12px 0 var(--pale),12px 0 var(--pale)}
 .logo{display:block;width:180px;height:auto;border-radius:8px;margin:0 auto 20px}

@@ -31,15 +31,24 @@ const juste = (v, rep) => rep.some(r => pareil(r) === pareil(v) || pareil(r) ===
 const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
 const pl = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
 
-/* Recherche : les leçons dont le titre contient tous les mots, puis celles dont la règle les contient. */
+/* Relit ce qui est gardé dans le navigateur ; une partie abîmée repart à zéro au lieu de bloquer la page. */
+const relire = (cle, defaut) => {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(cle)); } catch (e) {}
+  const s = { ...defaut, ...v };
+  for (const k in defaut) if (defaut[k] && (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k]) || s[k] === defaut[k])) s[k] = {};
+  return s;
+};
+
+/* Recherche : les titres où un mot commence comme demandé, puis ceux qui le contiennent, puis les règles. */
 const texteRegle = l => plat(l.niveaux[0].regle.replace(/<[^>]+>/g, ' '));
-const cherche = (lecons, mots, titre) => lecons.map(l => { const t = plat(titre(l)); return [l, mots.every(m => t.includes(m)) ? 0 : mots.every(m => l.txt.includes(m)) ? 1 : 2]; })
-  .filter(x => x[1] < 2).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+const cherche = (lecons, mots, titre) => lecons.map(l => { const t = plat(titre(l)); return [l, mots.every(m => (' ' + t.replace(/[^a-z0-9]+/g, ' ')).includes(' ' + m)) ? 0 : mots.every(m => t.includes(m)) ? 1 : mots.every(m => l.txt.includes(m)) ? 2 : 3]; })
+  .filter(x => x[1] < 3).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 
 /* Nombre de réponses d'un niveau, et note obtenue : null (pas fait), { t } (fait, note inconnue) ou { bon, t }. */
 const total = niveau => niveau.phrases.reduce((a, p) => a + p[1].length, 0);
 const meilleur = m => !m ? '' : m.bon == null ? 'fait' : `meilleur : ${m.bon}/${m.t}`;
-const marques = ms => `<span class="fait" role="img" aria-label="${ms.filter(Boolean).length} sur ${ms.length} faits">${ms.map(m => `<i>${!m ? '' : m.bon == null ? '·' : m.bon === m.t ? '✓' : `${m.bon}/${m.t}`}</i>`).join('')}</span>`;
+const marques = ms => `<span class="fait" role="img" aria-label="${ms.filter(Boolean).length} sur ${ms.length} faits${ms.some(Boolean) ? ` : ${ms.map(m => !m ? 'pas fait' : m.bon == null ? 'fait' : `${m.bon} sur ${m.t}`).join(', ')}` : ''}">${ms.map(m => `<i>${!m ? '' : m.bon == null ? '·' : m.bon === m.t ? '✓' : `${m.bon}/${m.t}`}</i>`).join('')}</span>`;
 const LEGENDE = 'Les trois cases : avec les exemples, sans les exemples, sans la règle.';
 
 /* Retour du navigateur : on retrouve la page à la hauteur où on l'avait quittée. */
@@ -65,10 +74,10 @@ function fenetre(html, nom) {
   if (!boite.open) pile = [];
   if (pile.at(-1)?.[0] !== html) pile.push([html, nom]);
   montre();
-  if (!boite.open) boite.showModal();
+  if (!boite.open) boite.showModal(); else boite.lastElementChild.focus();
 }
 boite.lastElementChild.addEventListener('click', () => { pile.pop(); if (pile.length) montre(); else boite.close(); });
-boite.addEventListener('click', e => { if (e.target === boite) boite.close(); });
+boite.addEventListener('click', e => { const r = boite.getBoundingClientRect(); if (e.target === boite && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) boite.close(); });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-def]'), g = a && definitions.find(x => x.id === a.dataset.def);
   if (g) { e.preventDefault(); fenetre(`<p>${riche(g.texte)}</p>`, 'Définition'); }
@@ -110,6 +119,8 @@ function feuille(items, o) {
     ${o.regle ? '<button type="button" class="btn vide voir">Voir la règle</button>' : ''}<button type="button" class="btn corriger">Corriger</button></div>`;
   const bas = el.querySelector('.outils'), mot = el.querySelector('.mot'), corriger = el.querySelector('.corriger'), voir = el.querySelector('.voir');
   voir?.addEventListener('click', () => fenetre(o.regle, 'La règle'));
+  /* La barre du bas flotte au-dessus des phrases : on remonte la page si elle cache le champ. */
+  const degage = f => { const trop = f.getBoundingClientRect().bottom + 8 - bas.getBoundingClientRect().top; if (trop > 0) scrollBy(0, trop); };
   let sur = false;
   el.querySelectorAll('.ph').forEach((d, i) => d.querySelectorAll('input').forEach((f, k) => {
     const rep = items[i].p[1][k], n = champs.length;
@@ -119,7 +130,7 @@ function feuille(items, o) {
   }));
   champs.forEach(({ f }, n) => {
     f.enterKeyHint = n < champs.length - 1 ? 'next' : 'done';
-    f.addEventListener('focus', () => { dernier = f; });
+    f.addEventListener('focus', () => { dernier = f; degage(f); });
     f.addEventListener('input', () => { f.classList.remove('oubli'); if (sur) { sur = false; mot.textContent = ''; } o.saisie?.(champs.map(c => c.f.value)); });
     f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); (champs[n + 1] ? champs[n + 1].f : corriger).focus(); } });
   });
@@ -127,13 +138,15 @@ function feuille(items, o) {
     b.addEventListener('mousedown', e => e.preventDefault());
     b.addEventListener('click', () => { const f = dernier && el.contains(dernier) ? dernier : champs[0].f; f.focus(); f.setRangeText(b.textContent, f.selectionStart, f.selectionEnd, 'end'); f.dispatchEvent(new Event('input')); });
   });
-  corriger.addEventListener('click', () => {
+  corriger.addEventListener('click', e => {
+    /* Second clic d'un double clic : il sauterait l'avertissement. */
+    if (e.detail > 1) return;
     const vides = champs.filter(c => !c.f.value.trim());
     if (vides.length && !sur) {
       sur = true;
       mot.textContent = `Il reste ${pl(vides.length, 'réponse')} à remplir. Appuie encore sur Corriger pour voir la correction quand même.`;
       vides.forEach(c => c.f.classList.add('oubli'));
-      vides[0].f.focus({ preventScroll: true }); vides[0].f.scrollIntoView({ block: 'center' });
+      vides[0].f.focus({ preventScroll: true }); vides[0].f.scrollIntoView({ block: 'center' }); degage(vides[0].f);
       return;
     }
     let bon = 0; const rates = new Set(), t = champs.length;
@@ -161,8 +174,8 @@ function feuille(items, o) {
     o.corrige?.({ bon, t, rates });
     const refaire = o.refaire && bon < t / 2, suite = o.suite?.() || '', encore = `<button type="button" class="btn encore${refaire || !suite ? '' : ' vide'}">${bon === t && o.sansFaute || 'Recommencer'}</button>`;
     bas.innerHTML = `<p class="mot" role="status" tabindex="-1"><b>${bon} sur ${t}.</b> ${bon === t ? 'Sans faute.' : insecable(o.fin?.(bon, t) || '')}</p>` + (refaire ? encore + suite.replace('class="btn"', 'class="btn vide"') : encore + suite);
-    if (voir && refaire) bas.querySelector('.encore').before(voir);
-    bas.querySelector('.encore').addEventListener('click', e => { e.stopPropagation(); o.encore(); });
+    if (voir && bon < t) bas.querySelector('.encore').before(voir);
+    bas.querySelector('.encore').addEventListener('click', e => { e.stopPropagation(); if (e.detail < 2) o.encore(); });
     const haut = el.getBoundingClientRect().top; if (haut < 0 || haut > innerHeight / 2) el.scrollIntoView({ block: 'start' });
     bas.querySelector('.mot').focus({ preventScroll: true });
   });
@@ -176,9 +189,10 @@ function cahier(o) {
   const el = document.createElement('div');
   el.className = 'cahier';
   el.innerHTML = (o.onglets ? `<nav class="niv" aria-label="Niveau">${o.onglets.map((t, i) => `<a href="${t.href}"${i + 1 === o.n ? ' aria-current="step"' : ''}>${NIV[i]}<small>${meilleur(t.note)}</small></a>`).join('')}</nav>` : '') +
-    `<div class="pages${o.titre ? '' : ' une'}">${o.titre ? `<section class="folio gauche"><h1 class="titre"><span>${esc(o.titre)}</span></h1>${o.groupe ? `<p class="groupe">${esc(o.groupe)}</p>` : ''}` +
+    `<div class="pages${o.titre ? '' : ' une'}">${o.titre ? `<section class="folio gauche"><h1 class="titre"><span>${esc(o.titre)}</span></h1>${o.groupe ? `<p class="groupe">${esc(o.groupe)}</p>` : ''}<button type="button" class="btn vide aller">Aller à l’exercice</button>` +
     (o.regle ? `<details class="regle"${o.n < 3 ? ' open' : ''}><summary>${o.n < 3 ? 'La règle' : 'Revoir la règle'}</summary>${o.regle}</details>` : '') + `</section>${o.chap ? `<nav class="chapitre" aria-label="Leçons du chapitre">${o.chap}</nav>` : ''}` : ''}</div>`;
   el.querySelector('.pages').append(o.feuille);
+  el.querySelector('.aller')?.addEventListener('click', () => { o.feuille.scrollIntoView(); viser(o.feuille.querySelector('.consigne')); });
   return el;
 }
 
