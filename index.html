@@ -37,18 +37,18 @@
 <div id="essai"></div></section>
 
 <style>
-.pas{display:grid;gap:28px;margin-top:30px}.pas h3{font-size:20px;margin:14px 0 6px}.pas p{margin:0;color:var(--mute)}
-.mini{height:104px;border-radius:4px;border:1px solid var(--ligne);padding:14px;display:grid;gap:9px;align-content:start;background:var(--bg)}
-.mini i{height:9px;border-radius:3px;background:var(--violet)}.mini i.x{background:var(--rouge);width:56%}.mini i.v{background:none;border:2px dashed var(--ligne)}.mini u{height:18px;width:44%;border-bottom:3px solid var(--lien);background:var(--pale)}
-:root[data-theme=dark] .mini i:not(.x,.v){background:#6a50d0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mini i:not(.x,.v){background:#6a50d0}}
+.pas{display:grid;gap:28px;margin-top:30px}.pas h3{font-size:20px;margin:14px 0 6px}.pas h3+p{margin:0;color:var(--mute)}
+.extrait{height:264px;padding:12px 14px 0;border:1px solid var(--gros);border-radius:4px;overflow:hidden;line-height:24px;font-size:16px;background:repeating-linear-gradient(transparent 0 30px,var(--gros) 30px 31px,transparent 31px 48px) var(--bg)}
+.extrait p{margin:0}.extrait i{color:var(--rouge)}.extrait .p{margin-top:12px;line-height:48px;white-space:nowrap}.extrait .c{display:inline-block;width:68px;height:36px;vertical-align:middle;border-radius:3px;background:color-mix(in srgb,var(--lien) 11%,var(--bg))}
+.extrait .cache{color:var(--mute)}.extrait .b{line-height:48px;margin-top:-12px}.extrait .rep{margin-left:4px}
 @media(min-width:560px){.pas{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.pas{grid-template-columns:repeat(4,1fr)}}
 </style>
 <section class="band"><h2>Une règle, trois passages, puis le bilan</h2>
 <div class="pas">
-<div><div class="mini" aria-hidden="true"><i></i><i class="x"></i><u></u></div><h3>Avec les exemples</h3><p>La règle complète et trois phrases pour s'échauffer.</p></div>
-<div><div class="mini" aria-hidden="true"><i></i><i class="v" style="width:56%"></i><u></u></div><h3>Sans les exemples</h3><p>La règle seule, et en général dix phrases.</p></div>
-<div><div class="mini" aria-hidden="true"><i class="v"></i><i class="v" style="width:56%"></i><u></u></div><h3>Sans la règle</h3><p>De mémoire. La règle reste à un clic si besoin.</p></div>
-<div><div class="mini" aria-hidden="true"><u></u><u style="width:70%"></u><u style="width:30%"></u></div><h3>Le bilan</h3><p>Un texte suivi qui mélange tout le chapitre.</p></div>
+<div><div class="extrait" aria-hidden="true"><p>Les adjectifs qualificatifs de couleur s’accordent généralement en genre et en nombre avec le nom auquel ils se rapportent&nbsp;: <i>une robe blanche, des robes blanches.</i></p><p class="p">des souliers (noir) <span class="c"></span></p></div><h3>Avec les exemples</h3><p>La règle complète et trois phrases pour s'échauffer.</p></div>
+<div><div class="extrait" aria-hidden="true"><p>Les adjectifs qualificatifs de couleur s’accordent généralement en genre et en nombre avec le nom auquel ils se rapportent</p><p class="p" style="margin-top:36px">des rubans (jaune) <span class="c"></span></p></div><h3>Sans les exemples</h3><p>La règle seule, et en général dix phrases.</p></div>
+<div><div class="extrait" aria-hidden="true"><p class="cache">▸ Revoir la règle</p><p class="p" style="margin-top:36px">des cheveux (blond) <span class="c"></span></p><p class="p" style="margin-top:0">des écharpes (mauve) <span class="c"></span></p></div><h3>Sans la règle</h3><p>De mémoire. La règle reste à un clic si besoin.</p></div>
+<div><div class="extrait" aria-hidden="true"><p class="b">… de (vaste) <span class="bon">vastes</span> champs (bleu-lavande) <span class="faux">bleus-lavandes</span> <span class="rep">bleu-lavande</span>, des buissons de genêts aux fleurs (jaune d'or) <span class="bon">jaune d'or</span>…</p></div><h3>Le bilan</h3><p>Un texte suivi qui mélange tout le chapitre.</p></div>
 </div></section>
 
 <style>
