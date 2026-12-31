@@ -1,0 +1,26 @@
+/* Mise en page de l'appli ; couleurs, polices et feuille d'exercice viennent de ../cahier.css. */
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top))}
+body{overflow-wrap:break-word}
+#bar{position:sticky;top:0;z-index:2;background:var(--violet);color:#fff;display:flex;align-items:center;min-height:56px;padding:env(safe-area-inset-top) 16px 0}
+#bar b,#bar h1{font-size:17px;margin:0;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.back{font-size:34px;line-height:1;color:#fff;text-decoration:none;width:44px;height:48px;margin-left:-14px;display:grid;place-items:center;flex:none}
+#view{max-width:760px;margin:auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:29px;font-weight:800;margin:4px 0 16px}
+h2{font-size:18px;font-weight:600;line-height:1.3;color:var(--mute);margin:26px 0 6px}
+h2 small{display:block;font-size:15px;font-weight:400;margin-top:2px}.niv small:empty{display:none}
+.list{border-top:1px solid var(--ligne)}.solo{margin-top:26px}
+.lig{padding-inline:4px}
+.chap{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;min-height:60px;padding:10px 4px;border-bottom:1px solid var(--ligne);color:inherit;text-decoration:none;font-weight:600;line-height:1.3}
+.chap>b{font-family:var(--main);font-weight:400;color:var(--rouge)}.chap small{font-size:14px;font-weight:400;color:var(--mute);white-space:nowrap}
+/* L'étiquette collée sur la couverture du cahier */
+.resume{display:block;background:var(--violet);margin:-20px calc(50% - 50vw) 20px;padding:24px max(16px,calc(50vw - 364px));color:#221a45;text-decoration:none}
+.resume>span{display:block;background:#fff;border-radius:4px;padding:16px 18px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #8d85b3}
+.resume small,.resume b,.resume i{display:block;font-style:normal}.resume small{font-size:15px;color:#5e577d}.resume b{font:21px/1.7 var(--main);color:#4a2fa8}.resume i{font-size:15px;color:#5e577d}
+.cherche{display:block;width:100%;font:inherit;min-height:50px;padding:10px 16px;margin:0 0 18px;border:2px solid var(--bord);border-radius:8px;background:var(--bg);color:inherit}
+#view>.btn,.outils .btn{width:100%}#view>.btn{margin-top:12px}
+.total,.empty{color:var(--mute);margin:18px 0}
+footer{color:var(--mute);font-size:14px;margin-top:28px}
+.niv{margin:0 0 20px}.niv a{max-width:none}
+.regle{margin-bottom:20px}
+.glo{grid-template-columns:1fr;margin-top:0}.glo .hit{background:var(--pale);box-shadow:-12px 0 var(--pale),12px 0 var(--pale)}
+.logo{display:block;width:180px;height:auto;border-radius:8px;margin:0 auto 20px}

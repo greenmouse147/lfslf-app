@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Le français, sans les fautes</title>
+<meta name="claude:search" content="Site d'entraînement à la grammaire et à l'orthographe françaises : 96 leçons, 268 exercices à trous corrigés, glossaire et reprise des erreurs. On lit la règle, on complète les phrases, la correction s'affiche au stylo rouge. Présentation de cahier d'écolier, encre violette et lignes Seyès.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Le français, sans les fautes : rappel des règles de grammaire et exercices d'application corrigés, en accès libre. Un site du Club Richelieu Valenciennes-Hainaut.">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="stylesheet" href="cahier.css">
+<style>
+.band{padding:clamp(36px,5vw,72px) max(16px,calc((100vw - 1200px)/2),4vw)}
+</style></head><body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;display:flex;align-items:center;gap:4px;padding:0 max(12px,calc((100vw - 1200px)/2),4vw);min-height:60px}
+.top a{color:#fff;text-decoration:none;padding:12px 10px;border-radius:6px;white-space:nowrap}.top a:hover{text-decoration:underline}
+.top .large{display:none}@media(min-width:760px){.top .large{display:inline-block}}
+.top .marque{font-weight:800;margin-right:auto;padding:6px 10px 6px 0;display:flex;align-items:center;gap:10px}
+.top img{border-radius:6px;flex:none}.top [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-color:#ff6b7c}
+#nb:not(:empty){display:inline-block;line-height:1.4;background:#fff;color:#b3142c;border-radius:99px;padding:1px 8px;font-weight:800;font-size:14px;margin-left:6px}
+@media(max-width:520px){.top{font-size:16px}.top .marque span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.top a{padding-inline:8px}}
+</style>
+<header class="top"><a class="marque" href="#accueil"><img src="../app/icon-192.png" width="48" height="48" alt="Club Richelieu"><span>Sans les fautes</span></a>
+<nav aria-label="Principal"><a href="#lecons">Leçons</a><a href="#erreurs">Mes erreurs<b id="nb"></b></a><a href="#glossaire">Glossaire</a><a class="large" href="#association">L’association</a></nav></header>
+
+<style>
+.hero{background:var(--violet);color:#fff;display:grid;gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(32px,5vw,76px)}
+.hero h1{font-size:clamp(38px,5.2vw,64px);font-weight:800}.hero p{font-size:19px;max-width:34em;margin:18px 0 24px}
+.hero>div:first-child .btn,.hero>div:first-child .btn.vide{background:#fff!important;color:#34236f;border-color:#fff!important}.hero>div:first-child .btn.vide{background:none!important;color:#fff}
+.hero .outils{margin-top:24px}.hero .accents{display:none!important}.hero .ex .btn{background:#fff!important;border-color:#fff!important;color:#34236f}.hero .ex .btn.vide{background:none!important;color:#fff}
+@media(min-width:900px){.hero{grid-template-columns:5fr 6fr}}
+</style>
+<main id="accueil">
+<section class="band hero"><div><h1>Le français, sans les fautes</h1>
+<p>Lis la règle, complète les phrases, vois tout de suite ce qui coince. 96 leçons et 268 exercices corrigés, en accès libre.</p>
+<div class="outils"><a class="btn" id="go" href="#lecon-1-1-1-1">Commencer la première leçon</a><a class="btn vide" href="#lecons">Choisir une leçon</a></div></div>
+<div id="essai"></div></section>
+
+<style>
+.pas{display:grid;gap:28px;margin-top:30px}.pas h3{font-size:20px;margin:14px 0 6px}.pas p{margin:0;color:var(--mute)}
+.mini{height:104px;border-radius:4px;border:1px solid var(--ligne);padding:14px;display:grid;gap:9px;align-content:start;background:var(--bg)}
+.mini i{height:9px;border-radius:3px;background:var(--violet)}.mini i.x{background:var(--rouge);width:56%}.mini i.v{background:none;border:2px dashed var(--ligne)}.mini u{height:18px;width:44%;border-bottom:3px solid var(--lien);background:var(--pale)}
+:root[data-theme=dark] .mini i:not(.x,.v){background:#6a50d0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mini i:not(.x,.v){background:#6a50d0}}
+@media(min-width:560px){.pas{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.pas{grid-template-columns:repeat(4,1fr)}}
+</style>
+<section class="band"><h2>Une règle, trois passages, puis le bilan</h2>
+<div class="pas">
+<div><div class="mini" aria-hidden="true"><i></i><i class="x"></i><u></u></div><h3>Avec les exemples</h3><p>La règle complète et trois phrases pour s'échauffer.</p></div>
+<div><div class="mini" aria-hidden="true"><i></i><i class="v" style="width:56%"></i><u></u></div><h3>Sans les exemples</h3><p>La règle seule, et en général dix phrases.</p></div>
+<div><div class="mini" aria-hidden="true"><i class="v"></i><i class="v" style="width:56%"></i><u></u></div><h3>Sans la règle</h3><p>De mémoire. La règle reste à un clic si besoin.</p></div>
+<div><div class="mini" aria-hidden="true"><u></u><u style="width:70%"></u><u style="width:30%"></u></div><h3>Le bilan</h3><p>Un texte suivi qui mélange tout le chapitre.</p></div>
+</div></section>
+
+<style>
+#lecons{background:var(--pale)}
+.cherche{display:block;width:100%;max-width:560px;font:inherit;min-height:50px;padding:10px 16px;margin:20px 0 28px;border:2px solid var(--bord);border-radius:8px;background:var(--bg);color:inherit}
+.som{display:grid;align-content:start}
+.som button{font-family:inherit;font-weight:600;font-size:18px;line-height:1.3;text-align:left;color:inherit;background:none;border:0;border-bottom:1px solid var(--ligne);padding:14px 10px;min-height:56px;display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;cursor:pointer}
+.som button>b{font-family:var(--main);font-weight:400;color:var(--rouge)}.som small{font-size:14px;font-weight:400;color:var(--mute);white-space:nowrap}
+.som button[aria-expanded=true]{background:var(--violet);color:#fff;border-radius:6px;border-color:transparent}.som [aria-expanded=true]>b,.som [aria-expanded=true] small{color:#fff}
+.pan{padding:14px 0 26px}.pan h3{font-size:16px;font-weight:600;color:var(--mute);margin:20px 0 4px}.pan h3:first-child{margin-top:0}
+@media(min-width:900px){.som{grid-template-columns:5fr 7fr;column-gap:40px;grid-auto-rows:min-content}.som button{grid-column:1}.som .pan{grid-column:2;grid-row:1/span 30;padding:0}}
+</style>
+<section class="band" id="lecons"><h2>Les leçons</h2>
+<input class="cherche" id="q" type="search" placeholder="Chercher : participe, leur, subjonctif…" aria-label="Chercher une leçon">
+<div id="som"><p role="status">Chargement des leçons…</p></div></section>
+
+<style>
+.qui>div:first-child{max-width:62ch}
+.equipe{display:grid;grid-template-columns:1fr 1fr;gap:24px 14px;margin-top:32px}.equipe figure{margin:0}.equipe img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--ligne)}
+.equipe figcaption{margin-top:10px;color:var(--mute);line-height:1.4}.equipe b{display:block;color:var(--ink);font-weight:600}
+@media(min-width:760px){.equipe{grid-template-columns:repeat(3,1fr);gap:36px 28px}}
+</style>
+<section class="band qui"><div><h2>Un travail du Club Richelieu Valenciennes-Hainaut</h2><p style="margin-top:16px">Ceci est un logiciel d’entraînement portant sur les règles et difficultés essentielles de la langue française ; ce n’est pas une grammaire qui présenterait tous les points grammaticaux de façon exhaustive. Nous avons souhaité offrir à tout un chacun la possibilité d’un entraînement systématique.</p>
+<p>De plus, nous avons proposé systématiquement la correction de tous les exercices et une possibilité d’auto évaluation. Ainsi, la prise de conscience de l’existence ou non d’un problème face à un phénomène grammatical permet une véritable progression.</p>
+<p>Nous espérons que <b>Le français, sans les fautes</b> sera, pour tous ceux qui se sentent parfois perplexes ou démunis face aux difficultés de la langue française, un outil efficace et utile. Si vous désirez contacter le Club Richelieu Valenciennes-Hainaut, vous pouvez nous envoyer un mail à l’adresse : <a href="mailto:richelieu.val@orange.fr">richelieu.val@orange.fr</a></p>
+<p><a href="#association">Découvrir l’association Richelieu</a></p></div>
+<div class="equipe">
+<figure><img src="../photos/therese-locqueneux.jpg" width="720" height="540" alt="" loading="lazy"><figcaption><b>Thérèse Locqueneux</b>Auteure, professeure de français et de lettres classiques</figcaption></figure>
+<figure><img src="../photos/annie-spratbrow.jpg" width="720" height="540" alt="" loading="lazy"><figcaption><b>Annie Spratbrow</b>Présidente du Club, responsable de la saisie</figcaption></figure>
+<figure><img src="../photos/maurice-spratbrow.jpg" width="720" height="540" alt="" loading="lazy"><figcaption><b>Maurice Spratbrow</b>Coordonnateur du projet</figcaption></figure>
+<figure><img src="../photos/axel-foulon.jpg" width="720" height="540" alt="" loading="lazy"><figcaption><b>Axel Foulon</b>Design et développement</figcaption></figure>
+<figure><img src="../photos/thomas-hennebert.jpg" width="720" height="540" alt="" loading="lazy"><figcaption><b>Thomas Hennebert</b>Développement et base de données</figcaption></figure>
+<figure><img src="../photos/antony-avola.jpg" width="720" height="540" alt="" loading="lazy"><figcaption><b>Antony Avola</b>Développement et aide au design</figcaption></figure>
+</div></section>
+</main>
+
+<style>
+.page h2 small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px}
+.fil{margin:0 0 10px;color:var(--mute)}.page{padding-top:clamp(20px,3vw,40px);min-height:70vh}.page h1{font-size:clamp(29px,3.8vw,44px);font-weight:800}
+.duo{display:grid;gap:26px}.duo.seul{margin-top:24px}
+.voisins{border-top:1px solid var(--ligne);padding-top:16px}.voisins h2{font-size:18px;margin-bottom:6px}.voisins h3{font-size:15px;font-weight:600;line-height:1.3;color:var(--mute);margin:16px 0 2px}.voisins a{display:block;padding:9px 0;min-height:44px;color:var(--ink);text-decoration:none}.voisins a:hover{text-decoration:underline}.voisins [aria-current]{font-weight:800;color:var(--lien)}@media(min-width:900px){.duo:not(.seul){grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:48px}.duo .ex{grid-column:2;grid-row:1/span 2}.duo .regle{align-self:start}}
+@media(max-width:899px){.voisins{order:3}}
+.club{display:grid;gap:24px 56px;margin-top:24px}.club img{width:min(260px,60vw);height:auto;border-radius:8px}
+@media(min-width:760px){.club{grid-template-columns:260px minmax(0,1fr)}}
+.liens{display:flex;flex-wrap:wrap;gap:0 24px;margin:0 0 14px;padding:0;list-style:none}.liens a{display:inline-block;padding:10px 0}
+dialog i{color:var(--rouge)}dialog em{font-style:normal}
+dialog{max-width:min(520px,calc(100vw - 32px));border:0;border-radius:10px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 100vmax #0008}dialog::backdrop{background:none}
+footer{background:var(--violet);color:#fff;font-size:15px;padding-block:28px!important}footer p{margin:0;max-width:75ch}footer a{color:#fff}
+</style>
+<main id="page" class="band page" hidden></main>
+<footer class="band"><ul class="liens"><li><a href="#association">L’association Richelieu</a></li><li><a href="https://richelieurope.eu/" target="_blank" rel="noopener">Site du Richelieu International Europe</a></li><li><a href="https://www.facebook.com/richelieurope/" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://www.youtube.com/channel/UCBnv2ptzeSUU2tDnp9eWl0g" target="_blank" rel="noopener">YouTube</a></li><li><a href="mailto:richelieu.val@orange.fr">Écrire au Club</a></li><li><a href="app/">Ouvrir l’appli pour téléphone</a></li></ul>
+<p>© Club Richelieu Valenciennes-Hainaut. Suivant la loi du 11 mars 1957 (alinéa 1er de l’article 40), toute représentation ou reproduction intégrale ou partielle faite sans le consentement du Club Richelieu Valenciennes-Hainaut est illicite et sera soumise à des poursuites judiciaires.</p><p style="margin-top:10px">Ancienne présentation, gardée pour comparaison : <a href="../">voir la nouvelle</a>. Version de démonstration ; le site d'origine est <a href="https://lfslf.org/">lfslf.org</a>.</p></footer>
+<dialog id="def" aria-label="Définition"><div></div><button class="btn vide" id="ferme">Fermer</button></dialog>
+<script src="commun.js"></script><script src="site.js"></script>
+</body></html>
