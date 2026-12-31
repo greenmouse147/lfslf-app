@@ -45,7 +45,7 @@ Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie qu
   - chap. 7 : « L'interrogative indépendante ou principale », « La subordonnée interrogative indirecte »
   - chap. 8 : « Le mode dans la subordonnée relative »
   - chap. 9 : « même, déterminant ou adverbe », « quelque / quel… que », « Les sens de « tel » », « Les emplois de « tout » »
-- **Valider les 35 titres** qui remplacent « Règle 1, 2, 3… » (« Cas général », « Le gérondif »…) et les textes d'accueil, qui ne sont pas de l'auteure.
+- **Valider les 35 titres** ajoutés après « Règle 1, 2, 3… » (« Règle 1 : Cas général », « Règle 1 : Le gérondif »…) et les textes d'accueil, qui ne sont pas de l'auteure. À revoir en fin de développement, avec un comparatif avant / après.
 - **« claires-voies »** dans le bilan du chapitre 1 : le singulier semble plus naturel.
 - **Mention légale** : la loi du 11 mars 1957 est aujourd'hui intégrée au Code de la propriété intellectuelle (article L122-4). L'actualiser ?
 - **Logo et photos** : confirmer l'accord du Club et des personnes photographiées.
