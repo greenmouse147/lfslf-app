@@ -12,7 +12,7 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em;text-wrap:pretty
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:3px solid var(--rouge);outline-offset:2px}.top :focus-visible,#bar :focus-visible,.hero .btn:focus-visible,footer.band :focus-visible{outline-color:#fff}
 ::placeholder{color:var(--mute);opacity:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:8px;border:2px solid var(--violet);background:var(--violet);color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:8px;border:2px solid var(--violet);background:var(--violet);color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
 .btn.vide{background:none;color:var(--ink);border-color:var(--bord)}.btn:hover{filter:brightness(1.15)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.vide){background:#6a50d0;border-color:#6a50d0}}:root[data-theme=dark] .btn:not(.vide){background:#6a50d0;border-color:#6a50d0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -84,7 +84,7 @@ a{color:var(--lien);text-underline-offset:3px}p{margin:0 0 .8em;text-wrap:pretty
 .gauche{padding:48px 12px 0 50px;background:linear-gradient(90deg,transparent 38px,var(--marge) 38px 40px,transparent 40px)}.cahier .titre{font-size:22px}
 .chapitre{order:3;padding:24px 16px 48px}
 .copie{grid-template-columns:92px 1fr}.note{font-size:21px}.serree{font-size:17px}.obs{font-size:15px;line-height:26px}
-.droite .outils{margin-right:-12px;padding:10px 12px}.pages:not(.une) .voir{display:inline-flex}.droite .outils .btn{flex:1;padding-inline:8px}
+.droite .outils{margin-right:-12px;padding:10px 12px}.pages:not(.une) .voir{display:inline-flex}.droite .outils .btn{flex:1 1 130px;padding-inline:8px}
 }
 
 /* Petite fenêtre : définition du glossaire ou règle */

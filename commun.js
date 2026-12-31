@@ -160,7 +160,7 @@ function feuille(items, o) {
     el.querySelector('.accents').remove();
     o.corrige?.({ bon, t, rates });
     const refaire = o.refaire && bon < t / 2, suite = o.suite?.() || '', encore = `<button type="button" class="btn encore${refaire || !suite ? '' : ' vide'}">${bon === t && o.sansFaute || 'Recommencer'}</button>`;
-    bas.innerHTML = `<p class="mot" role="status" tabindex="-1"><b>${bon} sur ${t}.</b> ${bon === t ? 'Sans faute.' : o.fin?.(bon, t) || ''}</p>` + (refaire ? encore + suite.replace('class="btn"', 'class="btn vide"') : encore + suite);
+    bas.innerHTML = `<p class="mot" role="status" tabindex="-1"><b>${bon} sur ${t}.</b> ${bon === t ? 'Sans faute.' : insecable(o.fin?.(bon, t) || '')}</p>` + (refaire ? encore + suite.replace('class="btn"', 'class="btn vide"') : encore + suite);
     if (voir && refaire) bas.querySelector('.encore').before(voir);
     bas.querySelector('.encore').addEventListener('click', e => { e.stopPropagation(); o.encore(); });
     const haut = el.getBoundingClientRect().top; if (haut < 0 || haut > innerHeight / 2) el.scrollIntoView({ block: 'start' });

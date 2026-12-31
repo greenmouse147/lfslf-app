@@ -186,6 +186,12 @@ for (const [nom, a, b, racine] of [['site', './#lecon-1-1-3-2', './#erreurs', '#
     await corriger.click();
     await expect(page.locator(`${racine} .ph`).first()).toContainText('Faux');
     await expect(page.locator(`${racine} .ph`).last()).toContainText('Sans réponse');
+    /* Sous la moyenne, trois boutons : aucun texte ne doit déborder de son cadre. */
+    for (const width of [320, 360, 430]) {
+      await page.setViewportSize({ width, height: 700 });
+      await expect(page.locator(`${racine} .outils .btn`)).toHaveCount(3);
+      expect(await page.locator(`${racine} .outils .btn`).evaluateAll(bs => bs.filter(b => b.scrollWidth > b.clientWidth || b.offsetHeight > 50).map(b => b.textContent))).toEqual([]);
+    }
   });
 
   test(`${nom} : les réponses en cours de « Mes erreurs » sont gardées`, async ({ page }) => {
