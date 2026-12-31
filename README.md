@@ -34,3 +34,18 @@ Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie qu
 ## Style et images
 
 `cahier.css` contient le style commun au site et à l'appli (couleurs, polices, feuille d'exercice). Les polices sont dans `polices/` (licence libre OFL), les photos de l'équipe dans `photos/`. L'icône est le logo du Club, repris de lfslf.org.
+
+## À demander au Club
+
+- **Raccourcir les intitulés longs ?** Ils sont repris de lfslf.org. Versions courtes à proposer :
+  - chap. 2 : « L'accord du verbe avec « l'un l'autre », « l'un et l'autre »… »
+  - chap. 3 : « La concordance des temps avec « que » à l'indicatif »
+  - chap. 4 : « L'accord du participe passé avec « avoir » », et de même avec « être »
+  - chap. 5 : « La concordance des temps au subjonctif » ; « Le subjonctif dans les indépendantes et principales », « dans les conjonctives introduites par « que » », « dans les circonstancielles », « dans les subordonnées relatives »
+  - chap. 7 : « L'interrogative indépendante ou principale », « La subordonnée interrogative indirecte »
+  - chap. 8 : « Le mode dans la subordonnée relative »
+  - chap. 9 : « même, déterminant ou adverbe », « quelque / quel… que », « Les sens de « tel » », « Les emplois de « tout » »
+- **Valider les 35 titres** qui remplacent « Règle 1, 2, 3… » (« Cas général », « Le gérondif »…) et les textes d'accueil, qui ne sont pas de l'auteure.
+- **« claires-voies »** dans le bilan du chapitre 1 : le singulier semble plus naturel.
+- **Mention légale** : la loi du 11 mars 1957 est aujourd'hui intégrée au Code de la propriété intellectuelle (article L122-4). L'actualiser ?
+- **Logo et photos** : confirmer l'accord du Club et des personnes photographiées.

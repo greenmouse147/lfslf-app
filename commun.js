@@ -3,7 +3,7 @@
 const NIV = ['Avec les exemples', 'Sans les exemples', 'Sans la règle'];
 
 /* Comme sur lfslf.org, le chapitre 5 renvoie à une leçon du chapitre 8, juste avant son bilan. */
-const RENVOI = { avant: '5-6-1', vers: '8-3-1', titre: 'Le subjonctif dans les subordonnées relatives', note: 'Voir le chapitre 8' };
+const RENVOI = { avant: '5-6-1', vers: '8-3-1', titre: 'Le subjonctif dans les propositions subordonnées relatives', note: 'Voir le chapitre 8' };
 
 /* Page « L'association Richelieu » : texte du Club, repris de lfslf.org. */
 const externe = (url, nom) => `<a href="${url}" target="_blank" rel="noopener">${nom}</a>`;
