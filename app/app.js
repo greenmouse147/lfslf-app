@@ -8,7 +8,7 @@ let LESSONS = [], CHAPS = [], GLO = [];
 const prepare = ls => {
   CHAPS = [...new Set(ls.map(l => l.chapitre))];
   LESSONS = ls.map(l => ({
-    id: l.appli, ci: CHAPS.indexOf(l.chapitre), gi: l.id.split('-')[1] - 1, chap: l.chapitre, group: l.groupe || l.titre,
+    id: l.appli, num: l.id, ci: CHAPS.indexOf(l.chapitre), gi: l.id.split('-')[1] - 1, chap: l.chapitre, group: l.groupe || l.titre,
     label: l.titre, single: !l.groupe, bilan: l.bilan, niveaux: l.niveaux
   }));
 };
@@ -75,8 +75,14 @@ function home() {
     a ? h('p', { class: 'total' }, `${a} exercice${a > 1 ? 's' : ''} fait${a > 1 ? 's' : ''} sur ${t}`) : '',
     installEvt && !standalone() ? h('button', { class: 'btn vide', onclick: async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; home(); } }, "Installer l'application") : '',
     h('a', { class: 'btn vide', href: '#/g' }, 'Glossaire'),
+    h('a', { class: 'btn vide', href: '#/a' }, 'L’association Richelieu'),
     h('footer', {}, '© Club Richelieu Valenciennes-Hainaut. Textes : Thérèse Locqueneux. Reproduction interdite sans le consentement du Club. ', h('a', { href: '../' }, 'Voir le site')));
 }
+
+const renvoi = () => {
+  const r = row({ ...LESSONS.find(l => l.num === RENVOI.vers), label: RENVOI.titre });
+  r.classList.add('renvoi'); r.firstChild.append(h('small', {}, RENVOI.note)); return r;
+};
 
 function chapter(ci) {
   const c = CHAPS[ci]; if (!c) return location.replace('#/');
@@ -84,12 +90,12 @@ function chapter(ci) {
   const all = LESSONS.filter(l => l.ci === ci);
   view.replaceChildren(...[...new Set(all.map(l => l.gi))].map(gi => {
     const ls = all.filter(l => l.gi === gi);
-    return ls[0].single ? h('div', { class: 'list solo' }, row(ls[0])) : h('section', {}, h('h2', {}, ls[0].group), h('div', { class: 'list' }, ls.map(row)));
+    return ls[0].single ? h('div', { class: 'list solo' }, ls[0].num === RENVOI.avant ? renvoi() : null, row(ls[0])) : h('section', {}, h('h2', {}, ls[0].group), h('div', { class: 'list' }, ls.map(row)));
   }));
 }
 
 /* ---------- Exercice ---------- */
-const html = (tag, attrs, code) => { const e = h(tag, attrs); e.innerHTML = code; return e; };   // code : toujours passé par texte()
+const html = (tag, attrs, code) => { const e = h(tag, attrs); e.innerHTML = code; return e; };   // code : passé par texte(), ou écrit dans commun.js
 const texte = s => riche(s, '<a href="#/g/$1">');
 const rule = (x, n) => !x.regle ? '' : h('details', { class: 'regle', open: n === 1 ? '' : null }, h('summary', {}, 'La règle'), html('div', {}, texte(x.regle)));
 
@@ -156,12 +162,18 @@ function glossary(id) {
   if (id) document.getElementById('g-' + id)?.scrollIntoView({ block: 'center' });
 }
 
+function association() {
+  setBar('L’association Richelieu', '#/');
+  view.replaceChildren(h('img', { class: 'logo', src: 'icon-512.png', width: 512, height: 512, alt: 'Logo du Richelieu International Europe' }), html('div', {}, ASSOCIATION));
+}
+
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   scrollTo(0, 0);
   if (p[0] === 'c') chapter(+p[1]);
   else if (p[0] === 'l') lesson(p.slice(1, 4).join('/'), +p[4]);
   else if (p[0] === 'g') glossary(p[1]);
+  else if (p[0] === 'a') association();
   else home();
 }
 const lit = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });

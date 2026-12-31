@@ -86,7 +86,7 @@ function sommaire() {
     const ls = L.filter(l => l.chapitre === c), t = ls.reduce((a, l) => a + l.niveaux.length, 0), f = ls.reduce((a, l) => a + l.niveaux.filter((x, k) => S.score[cle(l, k + 1)] != null).length, 0), on = chap === i + 1;
     let g = null;
     return `<button type="button" id="chap-${i + 1}" aria-expanded="${on}"><b>${i + 1}</b><span>${esc(c)}</span><small>${f ? `${f} / ${t}` : pl(t, 'exercice')}</small></button>` +
-      (on ? `<div class="pan">${ls.map(l => { const h = l.groupe !== g ? `<h3>${esc(l.groupe || (l.bilan ? 'Pour finir' : 'Leçon'))}</h3>` : ''; g = l.groupe; return (l.groupe || h ? h : '') + ligne(l); }).join('')}</div>` : '');
+      (on ? `<div class="pan">${ls.map(l => { const v = l.id === RENVOI.avant ? ligne({ ...L.find(x => x.id === RENVOI.vers), titre: RENVOI.titre }, RENVOI.note).replace('"lig"', '"lig renvoi"') : '', h = l.groupe !== g ? `<h3>${esc(l.groupe || (l.bilan ? 'Pour finir' : 'Leçon'))}</h3>` : ''; g = l.groupe; return v + h + ligne(l); }).join('')}</div>` : '');
   }).join('');
   box.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
     chap = chap === i + 1 && innerWidth < 900 ? 0 : i + 1; sommaire();
@@ -129,6 +129,10 @@ function glossaire() {
   document.title = 'Glossaire – Le français, sans les fautes';
   page.innerHTML = `<h1>Glossaire</h1><div class="glo">${G.map(g => `<div>${riche(g.texte)}</div>`).join('')}</div>`;
 }
+function association() {
+  document.title = 'L’association Richelieu – Le français, sans les fautes';
+  page.innerHTML = `<h1>L’association Richelieu</h1><div class="club"><img src="app/icon-512.png" width="512" height="512" alt="Logo du Richelieu International Europe">${ASSOCIATION}</div>`;
+}
 const def = $('#def');
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-def]'); if (!a) return;
@@ -139,12 +143,12 @@ $('#ferme').addEventListener('click', () => def.close());
 def.addEventListener('click', e => { if (e.target === def) def.close(); });
 
 function route() {
-  const h = location.hash.slice(1), m = h.match(/^lecon-(\d+-\d+-\d+)-(\d)$/), int = m || h === 'erreurs' || h === 'glossaire';
+  const h = location.hash.slice(1), m = h.match(/^lecon-(\d+-\d+-\d+)-(\d)$/), int = m || h === 'erreurs' || h === 'glossaire' || h === 'association';
   if (def.open) def.close();
   if (int && !L.length) return;
   accueil.hidden = !!int; page.hidden = !int;
   document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + (m ? 'lecons' : h)));
-  if (m) lecon(m[1], +m[2]); else if (h === 'erreurs') erreurs(); else if (h === 'glossaire') glossaire();
+  if (m) lecon(m[1], +m[2]); else if (h === 'erreurs') erreurs(); else if (h === 'glossaire') glossaire(); else if (h === 'association') association();
   else {
     document.title = 'Le français, sans les fautes';
     if (L.length) sommaire();
@@ -162,7 +166,7 @@ const depart = d => {
   const lit = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   Promise.all([lit('lecons.json'), lit('glossaire.json')]).then(([a, b]) => {
     L = a; G = b; L.forEach(l => { l.txt = plat(l.niveaux[0].regle.replace(/<[^>]+>/g, ' ')); });
-    sommaire(); if (/^(lecon-|erreurs|glossaire)/.test(location.hash.slice(1))) route();
+    sommaire(); if (/^(lecon-|erreurs|glossaire|association)/.test(location.hash.slice(1))) route();
   }).catch(() => { $('#som').innerHTML = '<p role="alert">Les leçons n’ont pas pu être chargées. Vérifie ta connexion, puis recharge la page.</p>'; });
 };
 const hot = window.claude?.hot;

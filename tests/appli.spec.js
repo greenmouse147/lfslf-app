@@ -7,14 +7,14 @@ test('le site et l\'appli affichent les mêmes 96 leçons, sous les mêmes titre
   for (let i = 1; i <= chapitres.length; i++) {
     const b = page.locator(`#chap-${i}`);
     if (await b.getAttribute('aria-expanded') !== 'true') await b.click();
-    site.push(...await page.locator('.pan .lig > span:first-child').allTextContents());
+    site.push(...await page.locator('.pan .lig:not(.renvoi) > span:first-child').allTextContents());
   }
   await page.goto('app/');
   await expect(page.locator('.chap')).toHaveCount(chapitres.length);
   for (let i = 0; i < chapitres.length; i++) {
     await page.goto(`app/#/c/${i}`);
     await expect(page.locator('#bar b')).toHaveText(chapitres[i]);
-    appli.push(...await page.locator('.lig > span:first-child').allTextContents());
+    appli.push(...await page.locator('.lig:not(.renvoi) > span:first-child').allTextContents());
   }
   expect(site).toEqual(lecons.map(l => l.titre));
   expect(appli).toEqual(site);
@@ -24,10 +24,10 @@ for (const largeur of [360, 720, 1360]) test(`accueils à ${largeur} px : aucun 
   const manque = [];
   page.on('response', r => { if (r.status() >= 400) manque.push(r.url()); });
   await page.setViewportSize({ width: largeur, height: 800 });
-  for (const url of ['./', 'app/', 'app/#/g']) {
+  for (const url of ['./', 'app/', 'app/#/g', './#association', 'app/#/a']) {
     await page.goto(url);
-    await page.locator('#som button, .chap, .glo > div').first().waitFor();
-    for (const img of await page.locator('.equipe img').all()) {
+    await page.locator('#som button:visible, .chap, .glo > div, .asso').first().waitFor();
+    for (const img of await page.locator('.equipe img:visible').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(e => e.naturalWidth)).toBeGreaterThan(0);
     }
@@ -51,6 +51,23 @@ test('les anciens scores de l\'appli et du site sont conservés', async ({ page 
   await expect(page.locator('.lig').first().locator('.fait')).toHaveAttribute('aria-label', '2 sur 3 faits');
   await page.goto('./#lecons');
   await expect(page.locator('.pan .lig').first().locator('.fait')).toHaveAttribute('aria-label', '1 sur 3 faits');
+});
+
+test('association, réseaux et renvoi du chapitre 5 au chapitre 8, dans les deux versions', async ({ page }) => {
+  for (const url of ['./#association', 'app/#/a']) {
+    await page.goto(url);
+    const asso = page.locator('.asso');
+    await expect(asso).toContainText('Paix et Fraternité');
+    for (const lien of ['richelieurope.eu', 'facebook.com/richelieurope', 'youtube.com/channel', 'mailto:'])
+      await expect(asso.locator(`a[href*="${lien}"]`)).toHaveCount(1);
+  }
+  await page.goto('app/#/c/4');
+  await page.locator('.renvoi').click();
+  await expect(page.locator('h1')).toHaveText("L'indicatif / Le subjonctif");
+  await page.goto('./#lecons');
+  await page.locator('#chap-5').click();
+  await page.locator('.renvoi').click();
+  await expect(page.locator('#page h1')).toHaveText("L'indicatif / Le subjonctif");
 });
 
 test('un renvoi au glossaire ouvre la bonne définition dans l\'appli', async ({ page }) => {
