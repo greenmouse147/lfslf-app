@@ -21,4 +21,12 @@ Puis ouvrir http://localhost:8000/ (site) ou http://localhost:8000/app/ (appli).
 
 ## Corriger le contenu
 
-Les textes existent en deux exemplaires, à modifier ensemble : `lecons.json` et `glossaire.json` pour le site, `app/contenu.js` pour l'appli. Une phrase s'écrit `[["Il a acheté des livres (neuf) ", "."], [["neufs"]]]` : les morceaux de texte, puis les réponses admises pour chaque champ. Les accents comptent, pas les majuscules.
+Tous les textes sont dans `lecons.json` et `glossaire.json`, lus à la fois par le site et par l'appli : une correction se fait à un seul endroit. Ne pas changer `id` ni `appli`, ils servent à retrouver les scores des visiteurs. Une phrase s'écrit `[["Il a acheté des livres (neuf) ", "."], [["neufs"]]]` : les morceaux de texte, puis les réponses admises pour chaque champ. Les accents comptent, pas les majuscules.
+
+## Tests
+
+    npm install
+    npx playwright install chromium
+    npm test
+
+Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie que rien ne dépasse de l'écran et que l'appli marche hors connexion. Le site lui-même n'a besoin de rien installer.

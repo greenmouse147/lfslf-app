@@ -1,7 +1,6 @@
 'use strict';
 {
 const $ = s => document.querySelector(s), accueil = $('#accueil'), page = $('#page');
-const NIV = ['Avec les exemples', 'Sans les exemples', 'Sans la règle'];
 let L = [], G = [], chap = 1, dernier = null;
 
 /* Ce que le visiteur a fait, gardé dans son navigateur : scores, erreurs à revoir, réponses en cours. */
@@ -9,13 +8,6 @@ let S = { score: {}, err: {}, brouillon: {}, vu: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem('lfslf-site') || '{}')); } catch (e) {}
 const garde = () => { try { localStorage.setItem('lfslf-site', JSON.stringify(S)); } catch (e) {} };
 
-/* Texte des fichiers : tout est échappé, puis seules quelques balises connues sont rétablies. */
-const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const riche = s => esc(String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'))
-  .replace(/&#60;(\/?(?:p|ul|li|i|b|u|sup|em|strong|br))&#62;/g, '<$1>')
-  .replace(/&#60;a href=&#34;#\/g\/(\w+)&#34;&#62;(.*?)&#60;\/a&#62;/g, '<a href="#glossaire" data-def="$1">$2</a>');
-const pareil = s => s.normalize('NFC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/\s*([?!;:\/])\s*/g, '$1').trim().toLowerCase();
-const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
 const pl = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
 
 /* ---------- La feuille d'exercice ---------- */
