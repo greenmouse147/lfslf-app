@@ -14,10 +14,29 @@ test('le site et l\'appli affichent les mêmes 96 leçons, sous les mêmes titre
   for (let i = 0; i < chapitres.length; i++) {
     await page.goto(`app/#/c/${i}`);
     await expect(page.locator('#bar b')).toHaveText(chapitres[i]);
-    appli.push(...await page.locator('.row > span:first-child').allTextContents());
+    appli.push(...await page.locator('.lig > span:first-child').allTextContents());
   }
   expect(site).toEqual(lecons.map(l => l.titre));
   expect(appli).toEqual(site);
+});
+
+for (const largeur of [360, 720, 1360]) test(`accueils à ${largeur} px : aucun fichier manquant, rien ne dépasse, photos affichées`, async ({ page }) => {
+  const manque = [];
+  page.on('response', r => { if (r.status() >= 400) manque.push(r.url()); });
+  await page.setViewportSize({ width: largeur, height: 800 });
+  for (const url of ['./', 'app/', 'app/#/g']) {
+    await page.goto(url);
+    await page.locator('#som button, .chap, .glo > div').first().waitFor();
+    for (const img of await page.locator('.equipe img').all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate(e => e.naturalWidth)).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => {
+      const r = e.getBoundingClientRect();
+      return r.width && r.height && (r.right > innerWidth + 1 || r.left < -1);
+    }).map(e => e.outerHTML.slice(0, 80)))).toEqual([]);
+  }
+  expect(manque).toEqual([]);
 });
 
 test('les anciens scores de l\'appli et du site sont conservés', async ({ page }) => {
@@ -29,7 +48,7 @@ test('les anciens scores de l\'appli et du site sont conservés', async ({ page 
   await expect(page.locator('.resume')).toContainText('Cas général');
   await expect(page.locator('.total')).toHaveText('2 exercices faits sur 268');
   await page.goto('app/#/c/0');
-  await expect(page.locator('.row').first().locator('.on')).toHaveCount(2);
+  await expect(page.locator('.lig').first().locator('.fait')).toHaveAttribute('aria-label', '2 sur 3 faits');
   await page.goto('./#lecons');
   await expect(page.locator('.pan .lig').first().locator('.fait')).toHaveAttribute('aria-label', '1 sur 3 faits');
 });
@@ -37,7 +56,7 @@ test('les anciens scores de l\'appli et du site sont conservés', async ({ page 
 test('un renvoi au glossaire ouvre la bonne définition dans l\'appli', async ({ page }) => {
   const l = lecons.find(x => x.niveaux[0].regle.includes('#/g/')), id = l.niveaux[0].regle.match(/#\/g\/(\w+)/)[1];
   await page.goto(`app/#/l/${l.appli}/1`);
-  await page.locator('.rule a').first().click();
+  await page.locator('.regle a').first().click();
   await expect(page.locator('.glo .hit')).toHaveAttribute('id', 'g-' + id);
   await expect(page.locator('.glo > div')).toHaveCount(glossaire.length);
 });
@@ -56,9 +75,10 @@ test.describe('hors connexion', () => {
     await expect(page.locator('.chap').first()).toBeVisible();
     const l = lecons[0], rep = l.niveaux[0].phrases.flatMap(p => p[1].map(r => r[0]));
     await page.goto(`app/#/l/${l.appli}/1`);
-    for (let i = 0; i < rep.length; i++) await page.locator('.content input').nth(i).fill(rep[i]);
-    await page.locator('.after .go').click();
-    await expect(page.locator('.score b')).toHaveText(`${rep.length} / ${rep.length}`);
+    for (let i = 0; i < rep.length; i++) await page.locator('.ph input').nth(i).fill(rep[i]);
+    await page.locator('.outils .btn').click();
+    await expect(page.locator('.note')).toHaveText(`${rep.length}/${rep.length}`);
+    expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').length; })).toBe(2);
     await page.goto('app/#/g');
     await expect(page.locator('.glo > div')).toHaveCount(glossaire.length);
   });

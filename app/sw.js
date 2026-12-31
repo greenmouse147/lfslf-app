@@ -1,6 +1,7 @@
 /* Réseau d'abord, copie locale en secours : une mise à jour publiée est visible dès le rechargement. */
 const C = 'lfslf-app-2';
-const FILES = ['./', 'app.css', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png', '../commun.js', '../lecons.json', '../glossaire.json']
+const FILES = ['./', 'app.css', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+  '../cahier.css', '../polices/atkinson.woff2', '../polices/playwrite.woff2', '../commun.js', '../lecons.json', '../glossaire.json']
   .map(f => new URL(f, self.registration.scope).href);
 self.addEventListener('install', e => e.waitUntil(
   caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

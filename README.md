@@ -30,3 +30,7 @@ Tous les textes sont dans `lecons.json` et `glossaire.json`, lus à la fois par 
     npm test
 
 Un navigateur piloté fait les 268 exercices dans les deux versions, vérifie que rien ne dépasse de l'écran et que l'appli marche hors connexion. Le site lui-même n'a besoin de rien installer.
+
+## Style et images
+
+`cahier.css` contient le style commun au site et à l'appli (couleurs, polices, feuille d'exercice). Les polices sont dans `polices/` (licence libre OFL), les photos de l'équipe dans `photos/`. L'icône est le logo du Club, repris de lfslf.org.

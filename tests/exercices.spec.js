@@ -3,7 +3,7 @@ const lecons = require('../lecons.json');
 
 const VERSIONS = {
   site: { url: './', champs: '#page .ph input', bouton: '#page .outils .btn', note: '#page .note', adresse: (l, n) => `#lecon-${l.id}-${n}` },
-  appli: { url: 'app/', champs: '#view .content input', bouton: '#view .after .go', note: '#view .score b', adresse: (l, n) => `#/l/${l.appli}/${n}` },
+  appli: { url: 'app/', champs: '#view .ph input', bouton: '#view .outils .btn', note: '#view .note', adresse: (l, n) => `#/l/${l.appli}/${n}` },
 };
 const chapitres = [...new Set(lecons.map(l => l.chapitre))];
 
